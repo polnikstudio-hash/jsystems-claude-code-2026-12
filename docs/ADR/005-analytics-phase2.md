@@ -40,9 +40,9 @@ The support manager's analytics chat (Polish question → SQL → summary + tabl
 Output: `{ok, sqlToRun}` or `{ok: false, code, messagePl}`.
 
 ### 3.3 Executor (`server/db/analytics-executor`)
-- A dedicated worker thread opens `DATABASE_PATH` with `readOnly: true` (verified: writes fail with "attempt to write a readonly database" and ATTACH fails), sets `PRAGMA query_only = ON`, installs `setAuthorizer` allowing only read, select and function actions (everything else denied), and executes one statement per message.
-- The main thread terminates and recreates the worker when a query exceeds 5000 ms → result `TIMEOUT` (`node:sqlite` has no interrupt method, so termination is the only way to stop a running query).
-- Defence in depth: guard (3.2) + read-only connection + `query_only` + authorizer + worker timeout.
+- A dedicated child process (`node -e`, line-delimited JSON over stdin/stdout) opens `DATABASE_PATH` with `readOnly: true` (verified: writes fail with "attempt to write a readonly database" and ATTACH fails), sets `PRAGMA query_only = ON`, installs `setAuthorizer` allowing only read, select, function and recursive actions (everything else denied), executes one statement per message and stops reading after 201 rows.
+- The main thread kills the process (SIGKILL) and starts a new one when a query exceeds 5000 ms → result `TIMEOUT`. `node:sqlite` has no interrupt method, and `Worker.terminate()` does not stop a statement running in native code (verified on Node 24.22.1, T-21: a recursive CTE kept the thread running and blocked process exit), so killing a process is the only reliable stop.
+- Defence in depth: guard (3.2) + read-only connection + `query_only` + authorizer + process timeout.
 
 ### 3.4 Audit log
 Table `sql_audit_log` (migration 002): id, analytics_session_id, user_question, sql_submitted, sql_executed, status (`ok` | `rejected` | `error` | `timeout` | `retry_limit`), error_text, row_count, truncated, duration_ms, created_at. Every tool call writes exactly one row, including rejected ones.
@@ -88,11 +88,12 @@ UI: `/analytics` (full-width chat, 3 example questions in the empty state, table
 ### D-501 Guardrails in code, three layers
 **Status:** Proposed **Date:** 2026-12-03
 **Context:** The brief requires read-only, single SELECT, row limit, timeout and audit enforced in code, not in the prompt.
-**Decision:** Textual guard + read-only connection with `query_only` + worker-thread timeout; every call audited.
+**Decision:** Textual guard + read-only connection with `query_only` + authorizer + child-process timeout; every call audited.
 **Rejected alternatives:**
 - Prompt-only restrictions: not enforceable.
-- `node:sqlite` interrupt: no such method in Node 24.22.1 (checked 2026-12-03); worker termination is the only reliable stop.
-**Consequences:** (+) A malicious or wrong query cannot write or hang the app. (-) Worker startup adds ~50 ms per new worker (reused between queries).
+- `node:sqlite` interrupt: no such method in Node 24.22.1 (checked 2026-12-03).
+- Worker thread with `terminate()` (the first version of this ADR): does not stop a statement running in native SQLite code (verified in T-21, 2026-12-03).
+**Consequences:** (+) A malicious or wrong query cannot write or hang the app. (-) Process startup adds latency for the first query and after each timeout (the process is reused between queries).
 **Review trigger:** `node:sqlite` adds a documented interrupt/progress-handler API.
 
 ### D-502 Tables rendered from tool results

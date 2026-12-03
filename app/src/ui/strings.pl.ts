@@ -333,6 +333,17 @@ export const S = {
     advisoryNote: 'Propozycja zapisana jako doradcza — decyzję nadal podejmuje pracownik.',
     appliedNote: 'Propozycja zaktualizowana.',
   },
+  sqlGuard: {
+    tooLong: 'Zapytanie jest za długie (maksymalnie 4000 znaków).',
+    empty: 'Zapytanie jest puste.',
+    multipleStatements: 'Dozwolone jest tylko jedno zapytanie.',
+    notSelect: 'Dozwolone są wyłącznie zapytania SELECT (lub WITH ... SELECT).',
+    forbiddenKeyword: 'Zapytanie zawiera niedozwolone polecenie, które mogłoby zmieniać dane.',
+    unterminatedString: 'Zapytanie zawiera niezamknięty tekst w cudzysłowie lub komentarz.',
+    timeout: 'Zapytanie trwało dłużej niż 5 sekund i zostało przerwane.',
+    executionError: 'Zapytanie nie powiodło się.',
+    notAllowed: 'To zapytanie nie jest dozwolone.',
+  },
 } as const;
 
 /** Formats an ISO date (YYYY-MM-DD or full ISO timestamp) as DD.MM.RRRR. */
