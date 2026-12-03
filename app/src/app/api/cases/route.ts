@@ -1,6 +1,8 @@
+import { createCaseRequest } from '@/server/api/cases';
 import { listCases } from '@/server/api/handlers';
 import { toResponse } from '@/server/api/http';
 import { getAppDb } from '@/server/db';
+import { getPipelineDeps } from '@/server/pipeline/runtime';
 
 export const dynamic = 'force-dynamic';
 
@@ -8,4 +10,6 @@ export function GET(req: Request) {
   return toResponse(listCases(getAppDb(), new URL(req.url).searchParams));
 }
 
-// POST /api/cases (SSE pipeline) is added with runPipeline once T-02 captures exist.
+export function POST(req: Request) {
+  return createCaseRequest(req, getPipelineDeps());
+}

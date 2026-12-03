@@ -109,6 +109,12 @@ export const S = {
     starting: 'Przesyłanie zgłoszenia…',
     failedAt: (step: string) => `Błąd na etapie: ${step}`,
     interrupted: 'Połączenie z analizą zostało przerwane',
+    stepErrors: {
+      timeout: 'Model nie odpowiedział w wyznaczonym czasie. Spróbuj ponownie.',
+      output: 'Model zwrócił niepoprawną odpowiedź. Spróbuj ponownie.',
+      photo: 'Nie udało się odczytać zapisanego zdjęcia.',
+      generic: 'Wystąpił nieoczekiwany błąd analizy. Spróbuj ponownie.',
+    },
   },
   status: {
     analysing: 'W analizie',
@@ -202,6 +208,15 @@ export const S = {
     reason: 'Uzasadnienie',
     decidedAt: 'Data decyzji',
     sentImage: (w: number, h: number, kb: number) => `Wysłano do modelu: ${w}×${h} px, ${kb} KB`,
+    photoAlt: 'Zdjęcie urządzenia ze zgłoszenia',
+    enlargePhoto: 'Powiększ zdjęcie',
+    closeLightbox: 'Zamknij podgląd',
+    ruleColumns: { rule: 'Reguła', value: 'Wartość', status: 'Wynik', id: 'ID' },
+    knownIssueClassLabel: 'Klasyfikacja',
+    noKnownIssue: 'Brak dopasowanego znanego problemu',
+    noData: 'Brak danych',
+    aiDecision: 'Propozycja AI',
+    missingInfo: 'Brakujące informacje',
   },
   dialog: {
     title: 'Decyzja pracownika',
@@ -209,6 +224,7 @@ export const S = {
     reason: 'Uzasadnienie',
     save: 'Zapisz',
     cancel: 'Anuluj',
+    saving: 'Zapisywanie…',
   },
   chat: {
     placeholder: 'Napisz wiadomość do agenta…',
@@ -218,6 +234,9 @@ export const S = {
     retry: 'Ponów',
     updatedProposal: 'Zaktualizowana propozycja',
     closed: 'Zgłoszenie jest zamknięte — czat jest tylko do odczytu.',
+    inputLabel: 'Wiadomość do agenta',
+    you: 'Ty',
+    agent: 'Agent',
   },
   caseView: {
     caseNumber: (id: number) => `Zgłoszenie nr ${id}`,
@@ -225,6 +244,8 @@ export const S = {
     analysisInterrupted: 'Analiza została przerwana',
     analysisRunning: 'Analiza w toku…',
     retry: 'Ponów',
+    refreshFailed: 'Nie udało się odświeżyć zgłoszenia',
+    chatHeading: 'Rozmowa z agentem',
   },
   list: {
     title: 'Zgłoszenia',
@@ -243,6 +264,12 @@ export const S = {
     filterStatus: 'Status',
     filterType: 'Typ',
     all: 'Wszystkie',
+    filterLabel: 'Filtry listy zgłoszeń',
+    apply: 'Filtruj',
+    prev: 'Poprzednia',
+    next: 'Następna',
+    pageOf: (page: number, pages: number) => `Strona ${page} z ${pages}`,
+    loadError: 'Nie udało się wczytać listy zgłoszeń',
   },
   aiNote: 'Propozycja AI — wymaga potwierdzenia przez pracownika',
   reasonLabels: {
