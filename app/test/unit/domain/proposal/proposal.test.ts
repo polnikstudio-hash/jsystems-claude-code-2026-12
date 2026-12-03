@@ -194,6 +194,21 @@ describe('renderFirstMessage (AC-30, TAC-001-04)', () => {
     expect(md.trimEnd().endsWith('Propozycja AI — wymaga potwierdzenia przez pracownika')).toBe(true);
   });
 
+  it('lists a next step once even when routing and agent phrase it with other case or punctuation (QA 2026-12-03)', () => {
+    const md = renderFirstMessage(
+      guardProposal({
+        ...base,
+        draft: draft({ decision: 'needs_info', missingInfoPl: ['Nowe zdjęcie urządzenia.'], nextStepsPl: ['nowe zdjęcie urządzenia', 'Poprosić klienta o kontakt.'] }),
+        routing: routing({ route: 'more_info', expectedDecision: null, missingInfo: ['nowe zdjęcie urządzenia'] }),
+        rules: rules({}),
+      }),
+    );
+    const steps = md.split('## Następne kroki')[1]!.split('---')[0]!;
+    expect(steps.match(/zdjęcie urządzenia/gi)).toHaveLength(1);
+    expect(steps).toContain('- nowe zdjęcie urządzenia');
+    expect(steps).toContain('- Poprosić klienta o kontakt.');
+  });
+
   it('omits the conflicts block when there are none', () => {
     const md = renderFirstMessage(
       guardProposal({ ...base, draft: draft(), routing: routing(), rules: rules({ RETURN_WINDOW: 'pass' }) }),

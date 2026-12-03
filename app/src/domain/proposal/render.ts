@@ -30,7 +30,12 @@ export function renderFirstMessage(p: GuardedProposal, opts: { revision?: boolea
   }
 
   const steps = p.decision === 'needs_info' || p.routing.route === 'more_info' ? [...p.missingInfo, ...p.nextStepsPl] : [...p.nextStepsPl, ...p.missingInfo];
-  const uniqueSteps = [...new Set(steps.map((s) => s.trim()).filter(Boolean))];
+  // One entry per step: routing and agent may phrase the same step with other case or a final period.
+  const stepKey = (s: string) => s.toLocaleLowerCase('pl').replace(/[\s.;:!]+$/u, '').replace(/\s+/gu, ' ');
+  const seen = new Set<string>();
+  const uniqueSteps = steps
+    .map((s) => s.trim())
+    .filter((s) => s && !seen.has(stepKey(s)) && seen.add(stepKey(s)));
   if (!uniqueSteps.length) uniqueSteps.push(S.firstMessage.defaultNextStep);
   out.push('', `## ${S.firstMessage.nextSteps}`, '', ...uniqueSteps.map((s) => `- ${s}`));
 
