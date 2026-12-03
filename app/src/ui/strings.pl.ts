@@ -344,6 +344,36 @@ export const S = {
     executionError: 'Zapytanie nie powiodło się.',
     notAllowed: 'To zapytanie nie jest dozwolone.',
   },
+  stats: {
+    title: 'Statystyki nadpisań decyzji AI',
+    loadError: 'Nie udało się załadować statystyk.',
+    empty: 'Brak zamkniętych zgłoszeń',
+    summary: (closed: number, overridden: number, share: string) =>
+      `Zamkniętych zgłoszeń: ${closed}. Nadpisanych przez pracownika: ${overridden} (${share}).`,
+    byType: 'Według typu',
+    byReason: 'Według kategorii powodu',
+    byProduct: 'Według produktu',
+    noProduct: 'Brak produktu',
+    columns: {
+      key: 'Kategoria',
+      closed: 'Zamkniętych',
+      confirmedAi: 'Zatwierdzone AI',
+      overridden: 'Nadpisane',
+      humanSame: 'Pracownik zgodnie z AI',
+      humanOnly: 'Bez decyzji AI',
+      share: 'Udział nadpisań',
+    },
+    reasonsTitle: 'Powody nadpisań',
+    noReasons: 'Brak nadpisań w zamkniętych zgłoszeniach.',
+    reasonColumns: {
+      case: 'Zgłoszenie',
+      product: 'Produkt',
+      aiDecision: 'Propozycja AI',
+      finalDecision: 'Decyzja końcowa',
+      reason: 'Uzasadnienie',
+    },
+    openCase: (displayNo: string) => `Otwórz zgłoszenie ${displayNo}`,
+  },
 } as const;
 
 /** Formats an ISO date (YYYY-MM-DD or full ISO timestamp) as DD.MM.RRRR. */
