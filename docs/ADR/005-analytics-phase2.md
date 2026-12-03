@@ -16,7 +16,7 @@ The support manager's analytics chat (Polish question → SQL → summary + tabl
 
 | Library | Context7 ID or official docs | Used for |
 |---|---|---|
-| Node.js 24 `node:sqlite` | `/websites/nodejs_latest-v24_x_api` | `readOnly` connection, `limits` |
+| Node.js 24 `node:sqlite` | `/websites/nodejs_latest-v24_x_api` | `readOnly` connection, `setAuthorizer`, `limits` (all present in v24.22.1, checked 2026-12-03; no query-interrupt method exists) |
 | Node.js 24 `worker_threads` | `/websites/nodejs_latest-v24_x_api` | Running queries in a worker that can be terminated at the timeout |
 | AI SDK 7 | `/websites/ai-sdk_dev` | `streamText` with a `run_sql` tool, `stopWhen` |
 | AI SDK UI | `/websites/ai-sdk_dev_ai-sdk-ui` | `useChat` on the analytics page |
@@ -26,21 +26,23 @@ The support manager's analytics chat (Polish question → SQL → summary + tabl
 ## 3. Component Design
 
 ### 3.1 Analytics agent (`server/ai/analytics`)
-- `streamText` on `AGENT_MODEL`, `stopWhen` step count 6, tool `run_sql({sql, purposePl})`.
+- Sessions: the page calls `POST /api/analytics/sessions` once on load (and on "Nowa rozmowa") and receives a new session ID; every chat request carries it.
+- `streamText` on `AGENT_MODEL`, `maxRetries: 1`, `stopWhen: [isStepCount(6), <stop when the last tool result has status retry_limit>]`, tool `run_sql({sql, purposePl})`.
 - System prompt: schema description of `products`, `customers`, `orders`, `order_items`, view `all_complaints` and selected `cases` columns, with value lists (types, reason categories, decisions, statuses); the business date; rules: one SELECT only, always state the period used, ask one clarifying question for ambiguous periods ("ostatnio", "niedawno", "ostatnio w tym roku" without range) or unknown product/supplier names before calling the tool, never state numbers that did not come from a tool result, answer in Polish with ≤ 5 sentences.
-- Retry budget enforced in code: per user turn, the tool counts failed executions; after the 3rd failure (initial + 2 corrections) it returns `RETRY_LIMIT` and the model must reply "Nie udało się odpowiedzieć na to pytanie" with the last error.
+- Retry budget enforced in code: per user turn, the tool counts failed executions; after the 3rd failure (initial + 2 corrections) it returns `RETRY_LIMIT`, the stop condition ends the turn, and the server itself appends the text part "Nie udało się odpowiedzieć na to pytanie." followed by the last error (AC-63) — the final wording does not depend on the model.
+- Clarification enforced in code (AC-58): `domain/analytics-ambiguity` holds a list of ambiguous period words ("ostatnio", "niedawno", "w ostatnim czasie", "ostatnimi czasy"). If the current user message contains one and the previous assistant message in the session was not a clarifying question, `run_sql` returns `CLARIFICATION_REQUIRED` without executing or counting a failure, and the model must ask one clarifying question. A clarifying assistant message is marked with a `data-clarification` part so the check is structural.
 - The tool result returned to the model contains columns, at most 200 rows, `truncated` flag and the SQL; the same payload is written as a data part so the UI renders the table and the "Pokaż SQL" toggle from the tool result, not from model text.
 
 ### 3.2 SQL guard (`domain/sql-guard`, pure)
-1. Strip comments; reject if the text contains a `;` other than one trailing.
-2. Tokenise outside string literals; first keyword must be `SELECT` or `WITH`; reject keywords `INSERT`, `UPDATE`, `DELETE`, `REPLACE`, `CREATE`, `DROP`, `ALTER`, `ATTACH`, `DETACH`, `PRAGMA`, `VACUUM`, `REINDEX`, `ANALYZE`, `BEGIN`, `COMMIT`, `ROLLBACK`, `SAVEPOINT`, `LOAD_EXTENSION`.
+1. Strip comments; reject if the text contains a `;` other than one trailing; **remove the trailing `;`** (and trailing whitespace) before wrapping, otherwise the wrapped query is invalid.
+2. Tokenise outside string literals; first keyword must be `SELECT` or `WITH`; reject keywords `INSERT`, `UPDATE`, `DELETE`, `CREATE`, `DROP`, `ALTER`, `ATTACH`, `DETACH`, `PRAGMA`, `VACUUM`, `REINDEX`, `ANALYZE`, `BEGIN`, `COMMIT`, `ROLLBACK`, `SAVEPOINT`, `LOAD_EXTENSION`. `REPLACE` is rejected only as a statement keyword (`REPLACE INTO`, `OR REPLACE`); the scalar function `REPLACE(` is allowed.
 3. Wrap: `SELECT * FROM (<sql>) LIMIT 201` (201 to detect truncation).
 Output: `{ok, sqlToRun}` or `{ok: false, code, messagePl}`.
 
 ### 3.3 Executor (`server/db/analytics-executor`)
-- A dedicated worker thread opens `DATABASE_PATH` with `readOnly: true`, sets `PRAGMA query_only = ON`, and executes one statement per message.
-- The main thread terminates and recreates the worker when a query exceeds 5000 ms → result `TIMEOUT`.
-- Defence in depth: guard (3.2) + read-only connection + `query_only` + worker timeout.
+- A dedicated worker thread opens `DATABASE_PATH` with `readOnly: true` (verified: writes fail with "attempt to write a readonly database" and ATTACH fails), sets `PRAGMA query_only = ON`, installs `setAuthorizer` allowing only read, select and function actions (everything else denied), and executes one statement per message.
+- The main thread terminates and recreates the worker when a query exceeds 5000 ms → result `TIMEOUT` (`node:sqlite` has no interrupt method, so termination is the only way to stop a running query).
+- Defence in depth: guard (3.2) + read-only connection + `query_only` + authorizer + worker timeout.
 
 ### 3.4 Audit log
 Table `sql_audit_log` (migration 002): id, analytics_session_id, user_question, sql_submitted, sql_executed, status (`ok` | `rejected` | `error` | `timeout` | `retry_limit`), error_text, row_count, truncated, duration_ms, created_at. Every tool call writes exactly one row, including rejected ones.
@@ -48,9 +50,13 @@ Table `sql_audit_log` (migration 002): id, analytics_session_id, user_question, 
 Tables `analytics_sessions` (id, created_at) and `analytics_messages` (session_id, seq, role, ui_message_json) store the chat like `case_messages`.
 
 ### 3.5 Override statistics (`GET /api/stats/overrides`)
-- Over closed cases: `closed`, `confirmed_ai` (`decision_source = ai`), `overridden` (`decision_source = human` and the proposal shown at decision time had route `auto` with a decision different from the final one), `human_only` (`decision_source = human` where the shown proposal was not `auto`).
-- Override share = overridden / (confirmed_ai + overridden). Breakdowns by type, reason category, product name; list of override reasons with case links.
-- Pure SQL over `cases` and `case_proposals` (joined on `decided_proposal_version`).
+- Over closed cases, every case falls into exactly one bucket, using `cases.ai_decision` (decision of the proposal shown at decision time):
+  - `confirmed_ai`: `decision_source = ai`.
+  - `overridden`: `decision_source = human`, `ai_decision` ∈ {accept, reject, partial_refund} and `final_decision ≠ ai_decision` (the AI proposal differed — AC-65).
+  - `human_same`: `decision_source = human` and `final_decision = ai_decision` (the employee chose the AI's decision, e.g. on a human-routed hard-rule reject).
+  - `human_only`: `decision_source = human` and `ai_decision` ∈ {needs_human, needs_info} (no concrete AI decision to differ from).
+- Override share = overridden / closed. Breakdowns by type, reason category, product name; list of override reasons with case links.
+- Pure SQL over `cases` (no join needed thanks to `ai_decision`).
 
 ---
 
@@ -60,7 +66,7 @@ Tables `analytics_sessions` (id, created_at) and `analytics_messages` (session_i
 |---|---|
 | `RunSqlInput` | sql (≤ 4000 chars), purposePl |
 | `RunSqlResult` | status, columns[], rows[][], rowCount, truncated, sqlExecuted, errorText? |
-| `OverrideStats` | totals{closed, confirmedAi, overridden, humanOnly, overrideShare}, byType[], byReason[], byProduct[], reasons[{caseId, displayNo, product, aiDecision, finalDecision, reason}] |
+| `OverrideStats` | totals{closed, confirmedAi, overridden, humanSame, humanOnly, overrideShare}, byType[], byReason[], byProduct[], reasons[{caseId, displayNo, product, aiDecision, finalDecision, reason}] |
 
 ---
 
@@ -68,6 +74,7 @@ Tables `analytics_sessions` (id, created_at) and `analytics_messages` (session_i
 
 | Endpoint | Input | Output | Errors |
 |---|---|---|---|
+| `POST /api/analytics/sessions` | — | `{sessionId}` (new row in `analytics_sessions`) | — |
 | `POST /api/analytics/chat` | `{sessionId, message}` (last message) | UI message stream with text + `data-sql-result` parts | 400 empty / > 2000 chars |
 | `GET /api/analytics/sessions/{id}` | — | stored messages | 404 |
 | `GET /api/stats/overrides` | — | `OverrideStats` | — (empty totals when no closed cases) |
@@ -84,9 +91,9 @@ UI: `/analytics` (full-width chat, 3 example questions in the empty state, table
 **Decision:** Textual guard + read-only connection with `query_only` + worker-thread timeout; every call audited.
 **Rejected alternatives:**
 - Prompt-only restrictions: not enforceable.
-- `node:sqlite` progress/interrupt hooks: not verified for Node 24 at writing time; a worker termination is certain.
+- `node:sqlite` interrupt: no such method in Node 24.22.1 (checked 2026-12-03); worker termination is the only reliable stop.
 **Consequences:** (+) A malicious or wrong query cannot write or hang the app. (-) Worker startup adds ~50 ms per new worker (reused between queries).
-**Review trigger:** `node:sqlite` exposes a documented interrupt or authorizer API.
+**Review trigger:** `node:sqlite` adds a documented interrupt/progress-handler API.
 
 ### D-502 Tables rendered from tool results
 **Status:** Proposed **Date:** 2026-12-03
@@ -155,18 +162,21 @@ flowchart TD
 
 | Scenario | Type | Input | Expected output | Edge cases |
 |---|---|---|---|---|
-| Guard accepts | Unit | SELECT, WITH … SELECT, trailing `;` | ok, wrapped | String literal containing `;` or `DELETE` |
+| Guard accepts | Unit | SELECT, WITH … SELECT, trailing `;`, `SELECT REPLACE(name, 'a', 'b')` | ok, wrapped, trailing `;` removed | String literal containing `;` or `DELETE` |
+| Authorizer | Integration | Bypass guard: `CREATE TEMP TABLE`, `PRAGMA` | denied | — |
+| Clarification | Integration (mock model) | "Ile reklamacji ostatnio?" then model calls `run_sql` | `CLARIFICATION_REQUIRED`, no audit failure counted | After a clarifying exchange the query runs |
+| Session | Integration | `POST /api/analytics/sessions` | new ID, chat accepts it | Unknown session ID → 404 |
 | Guard rejects | Unit | Two statements, INSERT, PRAGMA, ATTACH, comment-hidden DELETE | rejected with code | Lowercase / mixed case |
 | Read-only | Integration | Bypass guard and send UPDATE to the worker | SQLite read-only error | `query_only` set |
 | Timeout | Integration | Recursive CTE running > 5 s | `TIMEOUT` in ≤ 6 s, worker recreated | Next query works |
 | Row limit | Integration | `SELECT * FROM orders` | 200 rows, truncated true | Exactly 200 rows → not truncated |
 | Audit | Integration | ok, rejected, error calls | One log row each with session ID | — |
 | Retry limit | Integration (mock model) | Model sends 3 failing queries | Third returns RETRY_LIMIT, answer text as PRD AC-63 | — |
-| Override stats | Integration | Seeded closed cases (confirmed, overridden, human-only) | Counts and shares as defined | No closed cases → empty totals |
+| Override stats | Integration | Seeded closed cases (confirmed, overridden, human-same, human-only) | Every case in exactly one bucket; counts and shares as defined | No closed cases → empty totals |
 | Analytics eval | Eval (real model) | 10 Polish questions with expected SQL result values incl. 2 ambiguous | Correct values; clarifying question for ambiguous | Unknown product name |
 
 ### Technical acceptance criteria
 
-- TAC-005-01: No analytics query can modify the database file (file checksum unchanged after the integration suite).
+- TAC-005-01: No analytics query can modify data: a content checksum (ordered rows) of the five sample tables and all app tables except `sql_audit_log`, `analytics_sessions` and `analytics_messages` is unchanged after the analytics integration suite. (A file checksum cannot be used: the audit log and WAL checkpoints change the file.)
 - TAC-005-02: Every `run_sql` call produces exactly one `sql_audit_log` row.
 - TAC-005-03: A query exceeding 5 s returns `TIMEOUT` within 6 s and the app keeps serving requests.

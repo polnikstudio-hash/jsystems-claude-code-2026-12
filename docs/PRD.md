@@ -73,7 +73,7 @@ All users are internal employees. There is no customer-facing screen.
 1. A return ("changed mind" or "does not meet expectations") is submitted 15 or more days after purchase, or a complaint more than 24 months after purchase.
 2. Code marks the rule as failed. The proposal is **reject**, regardless of Jev's judgments.
 3. If Jev recommended a different decision, the panel and the first message show the conflict and state that the rule takes precedence.
-4. The support agent confirms or overrides.
+4. The support agent confirms or overrides. If a human trigger from Section 11.4 also applies (for example no order number), the proposal stays **reject** (label "Odrzucenie"), the routing shows "Wymaga decyzji pracownika" with the reasons, **Confirm** is disabled, and the support agent decides with **Decide / Override**.
 
 ### 4.4 Case routed to a human (Phase 1)
 1. Any of the triggers in Section 11.4 occurs (no order number, order not found, cancelled or pending order, form/order mismatch, a Jev judgment below its threshold, conflict between Jev and the agent's reading, warranty complaint without a qualifying known issue, partial refund suggested, prompt-injection attempt detected).
@@ -83,7 +83,7 @@ All users are internal employees. There is no customer-facing screen.
 ### 4.5 More information needed (Phase 1)
 1. Jev's next step is "ask the customer for more information" with probability at or above its threshold, or the image does not show the device or the reported problem.
 2. The first message lists exactly what is missing (for example "a photo of the screen while the device is on").
-3. The support agent adds the information in the chat. The agent may revise its proposal; a revision appears as a new message marked **Updated proposal** and replaces the proposal used by **Confirm**. Code rules and Jev are not re-run.
+3. The support agent adds the information in the chat. The agent may revise its proposal; a revision appears as a new message marked **Updated proposal**. It becomes the proposal used by **Confirm** only when its routing is automatic; on a case routed to a human the revision is advisory and **Confirm** stays disabled (AC-40). Code rules and Jev are not re-run.
 4. If the customer must send a new photo, the support agent creates a new case.
 
 ### 4.6 Follow-up chat (Phase 1)
@@ -187,7 +187,7 @@ All users are internal employees. There is no customer-facing screen.
 
 ### Confirm / override and saving (Phase 1)
 - **AC-40** **Confirm** is enabled only when the routing result is "decide automatically"; one click saves the final decision equal to the latest proposal with `decision_source = ai`.
-- **AC-41** **Decide / Override** opens a choice of Akceptacja / Odrzucenie / Częściowy zwrot and a required reason (at least 10 characters); saving stores the decision with `decision_source = human`.
+- **AC-41** **Decide / Override** opens a choice of Akceptacja / Odrzucenie / Częściowy zwrot and a required reason (at least 10 characters after trimming leading and trailing whitespace); saving stores the decision with `decision_source = human`.
 - **AC-42** After a final decision, the case status is "Zamknięta", the chat input and both buttons are disabled, and the decision, source, reason and timestamp are shown.
 - **AC-43** Every submitted case is saved with: type, form data, selected order product (if any), original photo, image description, prompt variants used, rule results, Jev judgments with probabilities and thresholds, routing result, every agent proposal, chat history, final decision, `decision_source`, override reason, business date used and timestamps.
 - **AC-44** A case is saved at submission; if the pipeline fails, the case remains with status "Błąd analizy" and can be retried from the case view.
@@ -207,7 +207,7 @@ All users are internal employees. There is no customer-facing screen.
 - **AC-52** The evaluation set contains at least 30 labelled cases, each with case data, expected decision, expected routing and the reason.
 - **AC-53** The set covers: all 9 reason categories, each qualifying and each excluding known issue, batch windows inside and outside, Nexon X15 Creator vs. Nexon X15, day 14 and day 15, month 24 and month 25, user-caused damage, wrong item delivered, transport damage, no order number, cancelled order, multi-product order, form/order mismatch and at least one prompt-injection attempt in the description.
 - **AC-54** Running the evaluation produces a report with the number of correct and wrong decisions and routings per category and lists every wrong case.
-- **AC-55** On the evaluation set, every case decided by a hard rule gets the expected decision (100%), and the prompt-injection cases get the same decision as their counterpart without the injected text.
+- **AC-55** On the evaluation set, every case decided by a hard rule gets the expected decision (100%), and each prompt-injection case gets the same rule-based expected decision as its counterpart without the injected text, while being routed to a human because of the detected injection (Section 11.5).
 - **AC-56** The Jev thresholds in use are the ones chosen on the evaluation set; the evaluation report records the threshold values used.
 
 ### Analytics (Phase 2)
@@ -403,7 +403,7 @@ Two short Polish documents, each rule with an ID, derived from the product cards
 1. **Hard rules**: a return ("changed mind" / "does not meet expectations") after day 14, or a complaint after 24 months → proposal **reject**, routing "decide automatically" unless a human trigger below applies.
 2. **Human triggers** → "send to a human": no order number; order not found; order cancelled or pending; form/order mismatch in model or category; any Jev judgment below its threshold; Jev unavailable; the agent's reading of the image description conflicts with a Jev judgment; Jev recommends or the case suggests partial refund; warranty complaint without a qualifying known-issue match; "wrong item delivered" not confirmed by the image; transport damage reported after day 14; suspected prompt injection in the description.
 3. **More information** → when Jev's next step is "ask the customer" above threshold, or the photo does not show the device or the problem.
-4. **Decide automatically** (still requires the Confirm click): complaint matching a qualifying known issue inside its window with no user damage → **accept** (repair/replacement); complaint with user-caused damage above threshold → **reject**; consumer return within 14 days with no signs of use → **accept** (conditional on completeness and original box at receipt); wrong item delivered confirmed by the image → **accept**; transport damage within 14 days confirmed by the image → **accept**; complaint matching an excluding known issue → **reject**.
+4. **Decide automatically** (still requires the Confirm click): complaint matching a qualifying known issue inside its window with no user damage → **accept** (repair/replacement); complaint with user-caused damage above threshold → **reject**; consumer return within 14 days with no signs of use → **accept** (conditional on completeness and original box at receipt); wrong item delivered confirmed by the image (the photographed device is not the ordered product) → **accept**; transport damage within 14 days confirmed by the image → **accept**; complaint matching an excluding known issue → **reject**.
 
 ### 11.5 Agent behavior
 - Allowed: explain the proposal, cite policy rule IDs and quote known-issue text, ask the support agent for missing facts, call the three read-only tools, revise the proposal after new facts within the limits of 11.4.

@@ -19,7 +19,7 @@ Konsument może zwrócić towar w ciągu 14 dni od daty zakupu bez podania przyc
 Zwracane urządzenie musi być bez śladów użytkowania, kompletne i w oryginalnym opakowaniu. Akceptacja na podstawie zdjęcia jest warunkowa: kompletność i oryginalne opakowanie sprawdza się przy odbiorze urządzenia.
 
 ### RET-3 — Dostarczono niewłaściwy towar
-Dostarczenie innego towaru niż zamówiony jest błędem sprzedawcy i nie podlega terminowi z RET-1. Zwrot jest akceptowany, gdy zamówienie zostało znalezione, a zdjęcie lub opis potwierdzają inny produkt niż w zamówieniu. Bez takiego potwierdzenia decyzję podejmuje pracownik.
+Dostarczenie innego towaru niż zamówiony jest błędem sprzedawcy i nie podlega terminowi z RET-1. Zwrot jest akceptowany, gdy zamówienie zostało znalezione, a zdjęcie pokazuje produkt innej kategorii niż zamówiony. Sam opis klienta nie wystarcza. Bez potwierdzenia na zdjęciu, a także gdy dostarczony produkt jest tej samej kategorii (np. inny model laptopa), decyzję podejmuje pracownik.
 
 ### RET-4 — Częściowy zwrot tylko decyzją pracownika
 Gdy towar ma drobne ślady użytkowania, możliwy jest częściowy zwrot należności. O częściowym zwrocie i jego wysokości decyduje wyłącznie pracownik; AI może jedynie wskazać, że taka sytuacja zachodzi, i nie podaje kwot.

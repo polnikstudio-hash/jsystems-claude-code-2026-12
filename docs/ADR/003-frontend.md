@@ -46,10 +46,10 @@ Root layout: header with logo (`public/logo.png` from `assets/logo.png`), app na
 | `MismatchWarnings` | One line per difference "Formularz: …, zamówienie: …" |
 | `PhotoInput` | Drop zone + picker, client pre-check of size/type for fast feedback (server re-validates), thumbnail with name/size, "Usuń", replacing on second selection |
 | `ProgressView` | Reads the SSE stream from `fetch` response body; shows the 4 steps with waiting/running/done/error; on `done` navigates to `/cases/{id}`; on `error` shows step, message and "Ponów" (calls retry endpoint and resumes reading) |
-| `CaseView` | Two-column layout (chat ≈ 2/3, panel ≈ 1/3, min width 1280 px) |
+| `CaseView` | Two-column layout (chat ≈ 2/3, panel ≈ 1/3, min width 1280 px). Status `analysis_error`, or `analysing` with `running = false` (interrupted run): banner "Analiza nie powiodła się na etapie: {step}" (or "Analiza została przerwana") with the stored error text and "Ponów", which calls `POST /api/cases/{id}/retry` and shows `ProgressView` inline; on `done` the case view reloads (AC-44, PRD 9.2). Status `analysing` with `running = true`: "Analiza w toku…" and periodic refetch every 3 s until the status changes. |
 | `ChatPane` | `useChat` with `id = caseId`, initial messages from `CaseDetail.messages`, transport sending only the last message to `/api/cases/{id}/chat`; renders Markdown bubbles, "Zaktualizowana propozycja" label for revision messages, typing indicator while status is submitted/streaming, per-message error with "Ponów"; input disabled when case is closed |
-| `DecisionPanel` | Photo thumbnail + lightbox, collapsible image description, rules table, known-issue box, Jev table (value, probability %, threshold %, "niepewne"), routing box with reasons and conflicts, buttons |
-| `DecisionDialog` | Modal: three decision radios, reason textarea (≥ 10 characters), "Zapisz"/"Anuluj"; Polish validation message "Podaj uzasadnienie (min. 10 znaków)" |
+| `DecisionPanel` | Photo thumbnail + lightbox, collapsible image description, rules table (status labels "spełniona", "niespełniona", "nie dotyczy", "niezweryfikowana", "informacja" from ADR-001 §3.4), known-issue box, Jev table (value, probability %, threshold %, "niepewne"), routing box with the route label ("Decyzja automatyczna", "Wymaga decyzji pracownika", "Potrzebne informacje"), reasons and conflicts, buttons. "Potwierdź" is disabled with a tooltip naming the routing reasons whenever the latest route is not `auto` (AC-40) |
+| `DecisionDialog` | Modal: three decision radios, reason textarea (≥ 10 characters after trimming whitespace), "Zapisz"/"Anuluj"; Polish validation message "Podaj uzasadnienie (min. 10 znaków)" |
 | `FinalDecisionBox` | Decision, source (AI/pracownik), reason, date for closed cases |
 | `CasesTable` | Columns per AC-45, filters by status and type, row click navigation, empty state "Brak zgłoszeń" with link to `/` |
 | `StatusBadge` | W analizie / Błąd analizy / Do decyzji / Zamknięta |
@@ -61,7 +61,7 @@ Root layout: header with logo (`public/logo.png` from `assets/logo.png`), app na
 
 ### 3.4 Strings and formatting
 - All texts in `src/ui/strings.pl.ts`, including error messages returned by the API mapped by `code` when the client shows them.
-- Dates displayed as `DD.MM.RRRR`; probabilities as whole percentages; decision labels: Akceptacja, Odrzucenie, Częściowy zwrot, Wymaga Twojej decyzji, Potrzebne dodatkowe informacje.
+- Dates displayed as `DD.MM.RRRR`; probabilities as whole percentages; decision labels (AC-30): Akceptacja, Odrzucenie, Częściowy zwrot — wymaga decyzji, Wymaga Twojej decyzji, Potrzebne dodatkowe informacje. In the override dialog and the final-decision box (a human's final choice) the partial refund option is labelled "Częściowy zwrot".
 
 ### 3.5 Styling
 - Tailwind theme variables generated from `assets/design-tokens.json` (brand primary `#003468`, accent `#007AC3`, etc.) per `docs/design-guidelines.md`; primary buttons accent blue, headings navy.
@@ -83,7 +83,7 @@ The frontend consumes `MetaResponse`, `OrderLookupResponse`, `CaseListItem`, `Ca
 | Load meta | `GET /api/meta` | Populate selects, header date | Full-page error "Nie udało się wczytać konfiguracji" + reload |
 | Wczytaj zamówienie | `GET /api/orders/{id}` | Order box | 404 → "Nie znaleziono zamówienia" under the field |
 | Analizuj zgłoszenie | `POST /api/cases` | Progress view → case view | 400 → field errors back on the form; 413/415 → photo field error; SSE error → failed step + Ponów |
-| Ponów | `POST /api/cases/{id}/retry` | Progress continues | 409 → "Analiza jest już w toku" |
+| Ponów (progress view or case-view banner) | `POST /api/cases/{id}/retry` | Progress continues; case view reloads on `done` | 409 → "Analiza jest już w toku" |
 | Wyślij (chat) | `POST /api/cases/{id}/chat` | Streamed reply | Message error + Ponów |
 | Potwierdź / Zapisz | `POST /api/cases/{id}/decision` | Final decision box, inputs disabled | 409 → message and refetch |
 
@@ -169,16 +169,18 @@ sequenceDiagram
 | Reason list | Unit/component | Switch type | Reason options change, selection reset | — |
 | Mismatch | Unit | Form model "Nexon X13 Air", order item "Nexon X15" | One warning line | Date differs only → date warning |
 | SSE parser | Unit | Chunked events split across reads | All events parsed in order | Final event without trailing newline |
-| Happy path return | E2E (real models) | Return, order from a completed 1-item order bought ≤ 14 days before business date, clean device photo | Case view, first message with "## Decyzja", panel rows, Confirm closes case | Reload shows same messages |
-| Human route | E2E | Complaint without order number | "Wymaga Twojej decyzji", Confirm disabled, override saved as human | Reason < 10 chars blocked |
+| Happy path return | E2E (real models) | Return, order from a completed 1-item order bought ≤ 14 days before business date, clean device photo | Case view, first message with "## Decyzja", panel rows; route `auto` → Confirm closes case, other route → Confirm disabled and Override closes case (real Jev certainty varies, so assertions follow the displayed route) | Reload shows same messages |
+| Human route | E2E | Complaint without order number | "Wymaga Twojej decyzji", Confirm disabled, override saved as human | Reason of 10 spaces or < 10 chars blocked |
+| Hard rule with human trigger | E2E | Return "changed mind" bought 15 days before, no order number | Decision "Odrzucenie", route "Wymaga decyzji pracownika", Confirm disabled | — |
+| Retry from case view | Component | `CaseDetail` with `analysis_error`, failed step image | Banner with step name and "Ponów"; click calls retry | `analysing` + `running = false` → "Analiza została przerwana" + Ponów |
 | Chat follow-up | E2E | Ask "Ile wcześniejszych zgłoszeń ma klient?" | Streamed Polish reply | Input disabled after close |
 | Validation | E2E | Submit empty form; 11 MB photo | Polish field messages | GIF rejected |
 
-E2E photos: `test/fixtures/images/` holds a small set of photos supplied by the team (undamaged laptop in box, cracked phone screen, unrelated object); they are not generated and contain no personal data.
+E2E photos: `test/fixtures/images/` holds a small set of photos (undamaged laptop, cracked phone screen, unrelated object). The implementer of the E2E task copies suitable images from `assets/example-images/` or adds new photos without personal data; the E2E task is not done until they exist. E2E runs against its own database and uploads folder (ADR-000 D-09).
 
 ### Technical acceptance criteria
 
 - TAC-003-01: No Polish UI string is hard-coded outside `src/ui/strings.pl.ts` (ESLint rule or test scanning `src/components` for Polish diacritics in JSX literals).
 - TAC-003-02: The page has no console errors during the E2E happy path.
-- TAC-003-03: The chat request body contains only the last message and the case ID.
+- TAC-003-03: The chat request body contains only the last message; the case ID is taken from the URL path.
 - TAC-003-04: Manual QA screenshots of form, progress, case view (open and closed) and case list are compared with `assets/homepage.png` and the token values.
