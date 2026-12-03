@@ -235,6 +235,53 @@ export const S = {
     all: 'Wszystkie',
   },
   aiNote: 'Propozycja AI — wymaga potwierdzenia przez pracownika',
+  reasonLabels: {
+    NO_ORDER: 'Brak numeru zamówienia — dane niezweryfikowane',
+    ORDER_NOT_FOUND: 'Nie znaleziono zamówienia',
+    ORDER_NOT_COMPLETED: 'Zamówienie anulowane lub oczekujące',
+    FORM_MISMATCH: 'Model lub kategoria w formularzu różnią się od zamówienia',
+    JEV_UNAVAILABLE: 'Jev niedostępny',
+    LOW_CONFIDENCE: 'Ocena Jev poniżej progu pewności',
+    JEV_NEXT_STEP_HUMAN: 'Jev zaleca decyzję pracownika',
+    PARTIAL_REFUND: 'Możliwy częściowy zwrot — decyduje pracownik (RET-4)',
+    TRANSPORT_LATE: 'Szkoda transportowa zgłoszona po 14 dniach (CMP-5)',
+    WRONG_ITEM_UNCONFIRMED: 'Dostarczenie niewłaściwego produktu niepotwierdzone zdjęciem (RET-3)',
+    WARRANTY_NO_KNOWN_ISSUE: 'Reklamacja gwarancyjna bez uznawanego znanego problemu — potrzebna diagnoza serwisu (CMP-6)',
+    INJECTION_SUSPECTED: 'Podejrzenie prób sterowania AI w opisie lub na zdjęciu',
+    AGENT_CONFLICT: 'Propozycja agenta była sprzeczna z regułami lub wskazała konflikt',
+    NO_AUTOMATIC_RULE: 'Żadna reguła nie pozwala na decyzję automatyczną',
+    JEV_VS_RULES: 'Rekomendacja Jev różni się od decyzji wynikającej z reguł',
+    IMAGE_NO_DEVICE: 'Zdjęcie nie pokazuje urządzenia',
+    IMAGE_OTHER_DEVICE: 'Zdjęcie pokazuje urządzenie innej kategorii niż zgłoszone',
+    JEV_ASK_INFO: 'Jev zaleca uzupełnienie informacji od klienta',
+    HARD_RULE: 'Reguła twarda przesądza o odrzuceniu',
+    AUTO_RULE: 'Spełnione warunki decyzji automatycznej',
+  } as Record<string, string>,
+  conflictLabels: {
+    jevVsHardRule: (jevValue: string, pct: string, rules: string) =>
+      `Jev rekomenduje „${jevValue}” (${pct}), ale reguła ${rules} przesądza o odrzuceniu — reguła ma pierwszeństwo.`,
+    jevVsRules: (jevValue: string, pct: string, expected: string) =>
+      `Jev rekomenduje „${jevValue}” (${pct}), a reguły wskazują „${expected}”.`,
+    agentContradiction: (draft: string, guarded: string) =>
+      `Agent zaproponował „${draft}”; decyzja zmieniona na „${guarded}” zgodnie z regułami.`,
+  },
+  missingInfo: {
+    newPhoto: 'nowe zdjęcie urządzenia',
+    customerInfo: 'dodatkowe informacje od klienta',
+  },
+  firstMessage: {
+    greeting: 'Dzień dobry,',
+    decision: 'Decyzja',
+    justification: 'Uzasadnienie',
+    conflicts: 'Konflikty',
+    nextSteps: 'Następne kroki',
+    requiresEmployee: (reasons: string) => `Wymaga decyzji pracownika: ${reasons}`,
+    why: (reasons: string) => `Powód: ${reasons}`,
+    basis: (ids: string) => `Podstawa: ${ids}`,
+    knownIssueFrom: (title: string) => `Znany problem z karty produktu „${title}”:`,
+    updated: 'Zaktualizowana propozycja',
+    defaultNextStep: 'Zweryfikuj propozycję i podejmij decyzję w panelu.',
+  },
 } as const;
 
 /** Formats an ISO date (YYYY-MM-DD or full ISO timestamp) as DD.MM.RRRR. */
