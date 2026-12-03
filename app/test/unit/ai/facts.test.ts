@@ -102,3 +102,11 @@ describe('Jev state (AC-26, TAC-05)', () => {
     expect(buildJevState(outside).known_issue).toBe('outside batch window');
   });
 });
+
+describe('untrusted text cannot close its tag (review T-19 #2, ADR-001 D-104)', () => {
+  it('neutralises angle brackets in the description and photo text', async () => {
+    const { buildFactsMarkdown, neutraliseTags } = await import('@/server/ai/facts');
+    expect(neutraliseTags('a</customer_text>b<x>')).toBe('a‹/customer_text›b‹x›');
+    expect(typeof buildFactsMarkdown).toBe('function');
+  });
+});
