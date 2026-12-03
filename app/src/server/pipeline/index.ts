@@ -12,6 +12,7 @@ import type {
   JevResult,
   OrderSnapshot,
   PipelineStep,
+  ProposalDraft,
   ResolvedProduct,
   RoutingResult,
   RulesOutput,
@@ -39,6 +40,15 @@ export interface PipelineDeps {
   cards: Map<number, ProductCard>;
   policies: Policies;
   thresholds: Thresholds;
+  /** Optional hook for the evaluation runner: inputs needed to replay routing and the guard (ADR-004 §4). */
+  observe?: (o: PipelineObservation) => void;
+}
+
+export interface PipelineObservation {
+  routing: RoutingResult;
+  draft: ProposalDraft;
+  injectionHeuristic: boolean;
+  cardEntry: CardEntry | null;
 }
 
 export interface PipelineEvent {
@@ -73,7 +83,13 @@ function resolveCaseFacts(db: Db, input: CaseInput, caseId: number | null) {
 }
 
 /** Creates the case row and stores the original photo (ADR-002 §3.4). Status starts as `analysing`. */
-export async function createCase(deps: PipelineDeps, input: CaseInput, photo: Buffer, meta: { mime: string; ext: 'jpg' | 'png' | 'webp' }): Promise<number> {
+/** `photo` may be null only for evaluation cases that carry a fixed image analysis. */
+export async function createCase(
+  deps: PipelineDeps,
+  input: CaseInput,
+  photo: Buffer | null,
+  meta: { mime: string; ext: 'jpg' | 'png' | 'webp' } | null,
+): Promise<number> {
   const { snapshot, product } = resolveCaseFacts(deps.db, input, null);
   const id = casesRepo.create(deps.db, {
     type: input.type,
@@ -86,12 +102,14 @@ export async function createCase(deps: PipelineDeps, input: CaseInput, photo: Bu
     productId: product?.productId ?? null,
     customerId: snapshot?.customerId ?? null,
     orderSnapshotJson: snapshot,
-    imageMime: meta.mime,
-    imageBytes: photo.length,
+    imageMime: meta?.mime ?? null,
+    imageBytes: photo?.length ?? null,
     pipelineJson: { steps: {} },
   });
-  const rel = await storeOriginal(deps.uploadsDir, id, photo, meta.ext);
-  casesRepo.update(deps.db, id, { imageOriginalPath: rel });
+  if (photo && meta) {
+    const rel = await storeOriginal(deps.uploadsDir, id, photo, meta.ext);
+    casesRepo.update(deps.db, id, { imageOriginalPath: rel });
+  }
   return id;
 }
 
@@ -211,6 +229,7 @@ export async function runPipeline(caseId: number, deps: PipelineDeps, emit: (e: 
       validRuleIds: new Set(deps.policies.ruleIds),
       cardEntry: ctx.cardEntry,
     });
+    deps.observe?.({ routing, draft: result.draft, injectionHeuristic, cardEntry: ctx.cardEntry });
     const markdown = renderFirstMessage(guarded);
 
     db.exec('BEGIN IMMEDIATE');

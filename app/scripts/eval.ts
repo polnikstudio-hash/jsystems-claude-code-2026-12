@@ -1,9 +1,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { loadThresholds } from '../src/server/config';
+import { execFileSync } from 'node:child_process';
+import os from 'node:os';
+import { createJevClient } from '../src/server/ai/jev';
+import { createModels } from '../src/server/ai/models';
+import { createProposalClient } from '../src/server/ai/proposal';
+import { createVisionClient } from '../src/server/ai/vision';
+import { getEnv } from '../src/server/env';
+import { makeRunCase } from '../src/server/eval/pipeline-case';
+import { getPolicies, getProductCards, getThresholds, initServer } from '../src/server/startup';
 import { buildReport, gateFailures, type EvalReport } from '../src/server/eval/report';
 import { writeReport } from '../src/server/eval/io';
-import { runEval, type CaseRunOutput } from '../src/server/eval/runner';
+import { runEval } from '../src/server/eval/runner';
 import { EvalSetError, parseEvalSet, type EvalCase } from '../src/server/eval/schema';
 
 // Usage: npm run eval [-- --filter <tag>]
@@ -24,26 +32,47 @@ try {
 if (filter) cases = cases.filter((c) => c.tags.includes(filter));
 console.log(`Validated ${cases.length} case(s)${filter ? ` (filter: ${filter})` : ''}.`);
 
-// ---------------------------------------------------------------------------
-// WIRE-UP POINT: replace this with the real in-process pipeline (temporary copy of lab.db,
-// real Jev and agent, vision only for {path} cases) once runPipeline exists. It must return
-// the guarded decision/route, routing reasons and the full replayInputs (ADR-004 §4).
-// ---------------------------------------------------------------------------
-const runCase: ((c: EvalCase) => Promise<CaseRunOutput>) | null = null;
-
-if (!runCase) {
-  console.error('Evaluation pipeline not available yet (runPipeline is not wired in scripts/eval.ts). Set validation passed.');
+// Real in-process pipeline (ADR-004 §3.3): temporary copy of lab.db, real Jev and agent,
+// vision only for {path} cases. Needs OPENROUTER_API_KEY in app/.env (loaded by Node, never printed).
+try {
+  process.loadEnvFile(path.join(appDir, '.env'));
+} catch {
+  console.error('app/.env not found: the evaluation calls the real models and needs OPENROUTER_API_KEY.');
   process.exit(1);
+}
+const env = getEnv();
+initServer();
+const thresholds = getThresholds();
+const m = createModels(env);
+const run = makeRunCase({
+  templateDb: env.DATABASE_PATH,
+  workDir: path.join(os.tmpdir(), `service-copilot-eval-${process.pid}-${Date.now()}`),
+  imagesDir: path.join(appDir, 'eval/images'),
+  defaultBusinessDate: env.BUSINESS_DATE,
+  vision: createVisionClient({ model: m.vision, modelId: env.VISION_MODEL, timeoutMs: env.MODEL_TIMEOUT_MS }),
+  jev: createJevClient({ model: m.jev, modelId: env.JEV_MODEL, timeoutMs: env.JEV_TIMEOUT_MS, thresholds: () => thresholds }),
+  proposal: createProposalClient({ model: m.agent, modelId: env.AGENT_MODEL, timeoutMs: env.MODEL_TIMEOUT_MS, reasoningEffort: env.AGENT_REASONING_EFFORT, policies: getPolicies }),
+  cards: getProductCards(),
+  policies: getPolicies(),
+  thresholds,
+});
+
+let gitCommit = 'unknown';
+try {
+  gitCommit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: appDir, encoding: 'utf8' }).trim();
+} catch {
+  /* not a git checkout */
 }
 
 const startedAt = new Date();
-const results = await runEval({ cases, runCase });
+const results = await runEval({ cases, runCase: run.runCase });
+run.dispose();
 const report: EvalReport = buildReport({
   startedAt: startedAt.toISOString(),
-  gitCommit: 'unknown', // WIRE-UP: `git rev-parse --short HEAD`
-  models: {}, // WIRE-UP: image/jev/agent model ids from env
-  thresholds: loadThresholds(),
-  businessDateDefault: 'unknown', // WIRE-UP: business date from env
+  gitCommit,
+  models: { image: env.VISION_MODEL, jev: env.JEV_MODEL, agent: env.AGENT_MODEL },
+  thresholds,
+  businessDateDefault: env.BUSINESS_DATE,
   results,
 });
 const base = writeReport(report, reportsDir, startedAt);
