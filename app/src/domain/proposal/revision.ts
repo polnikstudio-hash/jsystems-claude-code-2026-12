@@ -1,5 +1,6 @@
 import { S } from '@/ui/strings.pl';
-import type { CaseStatus, CaseType, ProposalDecision, Reason, ReasonCode, RoutingResult, RulesOutput } from '../types';
+import type { CaseStatus, CaseType, JevResult, ProposalDecision, Reason, ReasonCode, RoutingResult, RulesOutput, Thresholds } from '../types';
+import { formatPercent } from '@/ui/strings.pl';
 import { fallbackRuleIds, type GuardedProposal } from './guard';
 
 export interface RevisionContext {
@@ -10,6 +11,9 @@ export interface RevisionContext {
   /** Current routing of the case (the latest accepted route). */
   routing: RoutingResult;
   validRuleIds: ReadonlySet<string>;
+  /** Stored Jev result and thresholds: a certain contradicting recommendation blocks more_info → auto (§3.8). */
+  jev?: JevResult | null;
+  thresholds?: Thresholds;
 }
 
 export interface RevisionRequest {
@@ -57,8 +61,21 @@ export function evaluateRevision(ctx: RevisionContext, req: RevisionRequest): Re
   } else if (current.route === 'more_info') {
     if (req.decision === 'accept' || req.decision === 'reject') {
       if (req.decision !== current.expectedDecision) return reject('no_automatic_row', S.chatRevision.noAutomaticRow);
-      routing = { ...routing, route: 'auto', reasons: [reasonOf(hardReject ? 'HARD_RULE' : 'AUTO_RULE')], missingInfo: [] };
-      advisory = false;
+      const rec = ctx.jev?.status === 'ok' ? ctx.jev.judgments.find((j) => j.id === 'recommended_decision') : undefined;
+      const recThreshold = ctx.thresholds?.recommended_decision ?? 1;
+      if (!hardReject && rec && rec.confidence >= recThreshold && rec.value !== req.decision) {
+        const pl = (d: string) => S.decision[d] ?? d;
+        routing = {
+          ...routing,
+          route: 'human',
+          reasons: [reasonOf('JEV_VS_RULES')],
+          conflicts: [...routing.conflicts, { code: 'JEV_VS_RULES', labelPl: S.conflictLabels.jevVsRules(pl(String(rec.value)), formatPercent(rec.probability), pl(req.decision)) }],
+          missingInfo: [],
+        };
+      } else {
+        routing = { ...routing, route: 'auto', reasons: [reasonOf(hardReject ? 'HARD_RULE' : 'AUTO_RULE')], missingInfo: [] };
+        advisory = false;
+      }
     }
   }
 

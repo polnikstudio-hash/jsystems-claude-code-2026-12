@@ -1,3 +1,4 @@
+import type { Thresholds } from '@/domain/types';
 import type { LanguageModel } from 'ai';
 import type { Db } from '../../db';
 import type { ProductCard } from '../../kb';
@@ -11,6 +12,8 @@ export interface ChatDeps {
   reasoningEffort: string;
   cards: Map<number, ProductCard>;
   policies: Policies;
+  /** Jev thresholds, used by the revision check (ADR-001 §3.8). */
+  thresholds: Thresholds;
   /** Diagnostics sink (time to first text delta); defaults to console.info. */
   log?: (message: string) => void;
 }

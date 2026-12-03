@@ -9,7 +9,7 @@
 import { simulateReadableStream, type ToolExecutionOptions } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { rules } from '../../unit/domain/routing/fixtures';
+import { rules, thresholds } from '../../unit/domain/routing/fixtures';
 import type { RoutingResult } from '@/domain/types';
 import { MAX_CHAT_CHARS } from '@/domain/schemas/api';
 import { handleChatRequest } from '@/server/ai/chat/handler';
@@ -84,7 +84,7 @@ function makeCase(opts: { status?: 'to_decide' | 'closed' | 'analysing'; routing
 }
 
 function deps(model: MockLanguageModelV4, log = vi.fn()): ChatDeps {
-  return { db: t.db, model, modelId: 'fake-agent', reasoningEffort: 'low', cards: getProductCards(), policies: getPolicies(), log };
+  return { db: t.db, model, modelId: 'fake-agent', reasoningEffort: 'low', cards: getProductCards(), policies: getPolicies(), thresholds, log };
 }
 
 const userMsg = (text: string, id = 'client-1') => ({ id, role: 'user', parts: [{ type: 'text', text }] });

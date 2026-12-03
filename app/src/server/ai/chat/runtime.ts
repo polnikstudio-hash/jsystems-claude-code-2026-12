@@ -1,6 +1,6 @@
 import { getAppDb } from '../../db';
 import { getEnv } from '../../env';
-import { getPolicies, getProductCards } from '../../startup';
+import { getPolicies, getProductCards, getThresholds } from '../../startup';
 import { createModels } from '../models';
 import type { ChatDeps } from './types';
 
@@ -14,5 +14,6 @@ export function getChatDeps(): ChatDeps {
     reasoningEffort: env.CHAT_REASONING_EFFORT,
     cards: getProductCards(),
     policies: getPolicies(),
+    thresholds: getThresholds(),
   };
 }

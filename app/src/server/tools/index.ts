@@ -2,7 +2,7 @@ import { tool } from 'ai';
 import { z } from 'zod';
 import { renderFirstMessage } from '@/domain/proposal/render';
 import { evaluateRevision } from '@/domain/proposal/revision';
-import { PROPOSAL_DECISIONS, type CaseType, type ProposalDecision, type RoutingResult, type RulesOutput } from '@/domain/types';
+import { PROPOSAL_DECISIONS, type CaseType, type JevResult, type ProposalDecision, type RoutingResult, type RulesOutput } from '@/domain/types';
 import { S } from '@/ui/strings.pl';
 import type { ChatDeps, ChatTurnState } from '../ai/chat/types';
 import { casesRepo, ordersRepo, proposalsRepo } from '../db';
@@ -97,6 +97,8 @@ function submitRevision(
         rules: row.ruleResultsJson as RulesOutput,
         routing: currentRouting,
         validRuleIds: deps.policies.ruleIds,
+        jev: row.jevJson as JevResult | null,
+        thresholds: deps.thresholds,
       },
       input,
     );
