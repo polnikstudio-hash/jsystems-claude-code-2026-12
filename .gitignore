@@ -9,9 +9,22 @@ build/
 !.env.example
 secrets
 .DS_Store
-# Project skills in .agents/skills/ and skills-lock.json are committed: skills built
-# in class must reach the repository. .claude/skills/ holds the CLI's links to them.
+# Skills built in class in .agents/skills/ and skills-lock.json are committed: they
+# must reach the repository. .claude/skills/ holds the CLI's links to them.
 .claude/skills/
+# Skills installed from skills-lock.json (EdukeyTeam/agent-toolbox) are not committed;
+# reinstall them from the lock file. Keep this list in sync with skills-lock.json.
+.agents/skills/agent-usage-analytics/
+.agents/skills/atlassian-onprem-safe/
+.agents/skills/cloudflare-safe/
+.agents/skills/course-coach/
+.agents/skills/create-design-system/
+.agents/skills/legacy-codebase-workflows/
+.agents/skills/respond-to-code-review/
+.agents/skills/web-performance-audit/
+.agents/skills/write-adr/
+.agents/skills/write-agents-md/
+.agents/skills/write-prd/
 __pycache__/
 *.pyc
 .playwright-cli
