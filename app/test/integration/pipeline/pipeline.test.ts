@@ -1,10 +1,8 @@
 /**
  * Pipeline integration tests (ADR-001 §3.1, ADR-002 §3.5, TAC-002-03).
  *
- * PROVISIONAL FAKES: the model clients below return synthetic values that satisfy our Zod output
- * schemas. The AGENTS.md rule requires fakes derived from live captures (T-02), which need
- * OPENROUTER_API_KEY in app/.env; replace these with fakes built from test/fixtures/captures/
- * once T-02 has run. The real DB copy, real images and all domain code are used as is.
+ * Model-client fakes come from live captures (test/helpers/captures.ts, recorded 2026-12-03),
+ * steered per scenario. The real DB copy, real images and all domain code are used as is.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,7 +12,8 @@ import { casesRepo, messagesRepo, proposalsRepo } from '@/server/db';
 import { ModelTimeoutError } from '@/server/ai/models';
 import { createCase, runPipeline, type PipelineDeps, type PipelineEvent } from '@/server/pipeline';
 import { getPolicies, getProductCards, initServer } from '@/server/startup';
-import { image, jev, jevUnavailable, thresholds } from '../../unit/domain/routing/fixtures';
+import { jevUnavailable, thresholds } from '../../unit/domain/routing/fixtures';
+import { autoAcceptJev, returnAnalysis, returnDraft } from '../../helpers/captures';
 import { createTestDb, disposeTestDb, type TestDb } from '../../helpers/db';
 import { TMP_DIR } from '../../helpers/template-db';
 
@@ -25,27 +24,16 @@ let t: TestDb;
 let uploadsDir: string;
 
 function analysis(extra: Partial<ImageAnalysis> = {}): ImageAnalysis {
-  return { ...image(), model: 'fake-vision', promptVariant: 'vision-return', sentWidth: 387, sentHeight: 516, sentBytes: 15000, latencyMs: 1, ...extra };
+  return returnAnalysis(extra);
 }
 
 function draft(extra: Partial<ProposalDraft> = {}): ProposalDraft {
-  return {
-    decision: 'accept',
-    headlinePl: 'Zwrot w terminie 14 dni.',
-    justificationPl: 'Zwrot zgłoszony w terminie (RET-1).',
-    citedRuleIds: ['RET-1'],
-    knownIssueQuote: null,
-    conflictsPl: [],
-    nextStepsPl: ['Przyjmij zwrot.'],
-    missingInfoPl: [],
-    injectionSuspected: false,
-    ...extra,
-  };
+  return returnDraft(extra);
 }
 
 function deps(over: { jevResult?: JevResult; proposal?: () => Promise<ProposalDraft>; vision?: Partial<ImageAnalysis> } = {}) {
   const vision = vi.fn(async () => analysis(over.vision));
-  const judge = vi.fn(async () => over.jevResult ?? jev({ rec: { accept: 0.95, reject: 0.03, partial_refund: 0.02 }, next: { auto: 0.95, human: 0.03, ask_info: 0.02 } }));
+  const judge = vi.fn(async () => over.jevResult ?? autoAcceptJev(thresholds));
   const propose = vi.fn(async () => ({ draft: await (over.proposal ?? (async () => draft()))(), model: 'fake-agent', promptVariant: 'agent-return' as const, latencyMs: 1 }));
   const d: PipelineDeps = {
     db: t.db,

@@ -1,10 +1,8 @@
 /**
  * Case chat endpoint and tools (ADR-001 §3.11, ADR-002 §5 and D-203, PRD AC-35..AC-39).
  *
- * PROVISIONAL FAKES: the language model is a `MockLanguageModelV4` with synthetic stream chunks.
- * The AGENTS.md rule requires fakes derived from live captures, which need OPENROUTER_API_KEY in
- * app/.env (not configured yet); replace these with captured streams once a capture has run.
- * The real DB copy, real product cards, real policies and all domain code are used as is.
+ * The language model is a `MockLanguageModelV4` replaying stream parts captured live on 2026-12-03
+ * (`npm run capture -- chat text|tool`, see test/helpers/captures.ts). The real DB copy, real product cards, real policies and all domain code are used as is.
  */
 import { simulateReadableStream, type ToolExecutionOptions } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
@@ -19,25 +17,16 @@ import { casesRepo, customersRepo, messagesRepo, ordersRepo, proposalsRepo } fro
 import { getPolicies, getProductCards, initServer } from '@/server/startup';
 import { S } from '@/ui/strings.pl';
 import { createTestDb, disposeTestDb, type TestDb } from '../../helpers/db';
+import { capturedTextParts, capturedToolParts } from '../../helpers/captures';
+import type { LanguageModelV4StreamPart } from '@ai-sdk/provider';
 
 let t: TestDb;
 
-const usage = {
-  inputTokens: { total: 3, noCache: 3, cacheRead: undefined, cacheWrite: undefined },
-  outputTokens: { total: 5, text: 5, reasoning: undefined },
-};
-const stop = { type: 'finish' as const, finishReason: { unified: 'stop' as const, raw: undefined }, logprobs: undefined, usage };
-const toolsFinish = { ...stop, finishReason: { unified: 'tool-calls' as const, raw: undefined } };
-
-const textStream = (text: string) => ({
-  stream: simulateReadableStream({
-    chunks: [{ type: 'text-start' as const, id: 't1' }, { type: 'text-delta' as const, id: 't1', delta: text }, { type: 'text-end' as const, id: 't1' }, stop],
-  }),
-});
+// Model-level stream parts recorded live (test/fixtures/captures/chat-*.json), text or tool call re-targeted per test.
+type Part = LanguageModelV4StreamPart;
+const textStream = (text: string) => ({ stream: simulateReadableStream({ chunks: capturedTextParts(text) as unknown as Part[] }) });
 const toolStream = (toolName: string, input: unknown) => ({
-  stream: simulateReadableStream({
-    chunks: [{ type: 'tool-call' as const, toolCallId: 'call-1', toolName, input: JSON.stringify(input) }, toolsFinish],
-  }),
+  stream: simulateReadableStream({ chunks: capturedToolParts(toolName, input) as unknown as Part[] }),
 });
 
 const AUTO_ACCEPT: RoutingResult = {

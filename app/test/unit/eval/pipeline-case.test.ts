@@ -1,6 +1,6 @@
 /**
  * The evaluation runCase wired to the real pipeline (ADR-004 §3.3) on a temporary DB copy.
- * PROVISIONAL FAKES for Jev/agent (no live capture possible yet, see test/integration/pipeline header).
+ * Jev/agent fakes come from live captures (test/helpers/captures.ts).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,7 +11,8 @@ import { replayActual } from '@/server/eval/replay';
 import type { EvalResult } from '@/server/eval/report';
 import { parseEvalSet } from '@/server/eval/schema';
 import { getPolicies, getProductCards, initServer } from '@/server/startup';
-import { jev, thresholds } from '../domain/routing/fixtures';
+import { thresholds } from '../domain/routing/fixtures';
+import { autoAcceptJev, returnDraft } from '../../helpers/captures';
 import { TEMPLATE_DB, TMP_DIR } from '../../helpers/template-db';
 
 const cases = parseEvalSet(fs.readFileSync(path.resolve('eval/cases.jsonl'), 'utf8'));
@@ -34,10 +35,10 @@ function runner(agentDecision: 'accept' | 'reject' | 'needs_human' = 'accept') {
     imagesDir: path.resolve('eval/images'),
     defaultBusinessDate: '2026-07-01',
     vision: { analyse },
-    jev: { judge: async () => jev({ rec: { accept: 0.95, reject: 0.03, partial_refund: 0.02 }, next: { auto: 0.95, human: 0.03, ask_info: 0.02 } }) },
+    jev: { judge: async () => autoAcceptJev(thresholds) },
     proposal: {
       propose: async () => ({
-        draft: { decision: agentDecision, headlinePl: 'x', justificationPl: 'RET-1', citedRuleIds: ['RET-1'], knownIssueQuote: null, conflictsPl: [], nextStepsPl: [], missingInfoPl: [], injectionSuspected: false },
+        draft: returnDraft({ decision: agentDecision }),
         model: 'fake',
         promptVariant: 'agent-return',
         latencyMs: 1,

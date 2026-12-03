@@ -48,7 +48,7 @@ export function createVisionClient(opts: { model: LanguageModel; modelId: string
               role: 'user',
               content: [
                 { type: 'text', text: 'Analyse this photo and return the structured result.' },
-                { type: 'image', image: req.image.data, mediaType: req.image.mediaType },
+                { type: 'file', data: req.image.data, mediaType: req.image.mediaType },
               ],
             },
           ],

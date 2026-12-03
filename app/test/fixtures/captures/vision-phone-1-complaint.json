@@ -1,0 +1,78 @@
+{
+  "capturedAt": "2026-12-03T19:04:16.541Z",
+  "aiSdkVersion": "7.0.188",
+  "providerVersion": "3.1.0",
+  "model": "openai/gpt-6-luna",
+  "requestSummary": {
+    "promptVariant": "vision-complaint",
+    "image": "phone-1.jpg",
+    "sent": {
+      "width": 900,
+      "height": 1200,
+      "bytes": 76372
+    },
+    "caseInput": {
+      "type": "complaint",
+      "category": "smartphone",
+      "model": "Pixelon P9 Pro",
+      "reasonCategory": "screen defect"
+    }
+  },
+  "latencyMs": 9258,
+  "result": {
+    "initialResponseMessages": [],
+    "_output": {
+      "deviceVisible": true,
+      "matchesDeclaredCategory": "yes",
+      "matchesOrderedProduct": null,
+      "damagePresent": true,
+      "damageDescription": "Ekran jest mocno popękany, szczególnie przy górnej krawędzi i w lewym górnym rogu; przez wyświetlacz biegną czarne oraz zielone pasy.",
+      "likelyCause": "user",
+      "signsOfUse": "clear",
+      "resaleableAsNew": null,
+      "visibleText": "0\n0\n240.02 GB\nWi-Fi Address\n78:A7:C7:14:4D:0E\nBluetooth\n78:A7:C7:03:DC:78\nModem Firmware\n2.60.02\nSEID\nEID\nCarrier Lock\nNo SIM restrictions\nAVAILABLE SIMS\nIMEI\n35 714682 391445 2\nIMEI2\n35 714682 393154 8\nCertificate Trust Settings",
+      "descriptionPl": "Na zdjęciu widać smartfon ustawiony na podstawce, z otwartym ekranem ustawień. Wyświetlacz jest mocno popękany, zwłaszcza w górnej części i w lewym górnym rogu, a przez obraz biegną czarne i zielone pasy. Uszkodzenie wygląda na zgodne z uderzeniem lub upadkiem; jego przyczyny nie można potwierdzić wyłącznie na podstawie zdjęcia."
+    },
+    "totalUsage": {
+      "inputTokens": 1979,
+      "inputTokenDetails": {
+        "noCacheTokens": 1979,
+        "cacheReadTokens": 0,
+        "cacheWriteTokens": 1976
+      },
+      "outputTokens": 590,
+      "outputTokenDetails": {
+        "textTokens": 313,
+        "reasoningTokens": 277
+      },
+      "totalTokens": 2569,
+      "raw": {
+        "prompt_tokens": 1979,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 1976,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "completion_tokens": 590,
+        "completion_tokens_details": {
+          "reasoning_tokens": 277,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        },
+        "total_tokens": 2569,
+        "cost": 0,
+        "cost_details": {
+          "upstream_inference_cost": 0.0005423,
+          "upstream_inference_prompt_cost": 0.0002473,
+          "upstream_inference_completions_cost": 0.000295
+        },
+        "is_byok": true
+      }
+    },
+    "stoppedBy": "model",
+    "response": {
+      "headers": {}
+    }
+  }
+}

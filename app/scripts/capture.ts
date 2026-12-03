@@ -10,7 +10,9 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { experimental_decide, generateText, Output } from 'ai';
+import { experimental_decide, generateText, Output, streamText, tool, wrapLanguageModel } from 'ai';
+import type { LanguageModelV4StreamPart } from '@ai-sdk/provider';
+import { createChatTools } from '@/server/tools';
 import { imageAnalysisCoreSchema, proposalDraftSchema } from '@/domain/schemas/model-outputs';
 import { getEnv } from '@/server/env';
 import { makeModelCopy } from '@/server/images';
@@ -109,7 +111,7 @@ async function main() {
       output: Output.object({ schema: imageAnalysisCoreSchema }),
       temperature: 0,
       system,
-      messages: [{ role: 'user', content: [{ type: 'text', text: 'Analyse this photo and return the structured result.' }, { type: 'image', image: image.data, mediaType: image.mediaType }] }],
+      messages: [{ role: 'user', content: [{ type: 'text', text: 'Analyse this photo and return the structured result.' }, { type: 'file', data: image.data, mediaType: image.mediaType }] }],
     });
     save(`vision-${path.parse(imageFile).name}-${type}`, {
       model: env.VISION_MODEL,
@@ -143,8 +145,57 @@ async function main() {
       prompt: user,
     });
     save(`agent-${args[0]}`, { model: env.AGENT_MODEL, requestSummary: { promptVariant: variant, scenario: args[0] }, latencyMs: Date.now() - started, result: sdkResult(r as never) });
+  } else if (step === 'chat') {
+    // Model-level stream parts (LanguageModelV4StreamPart) for MockLanguageModelV4 fakes in chat tests.
+    const scenario = args[0];
+    if (scenario !== 'text' && scenario !== 'tool') throw new Error('usage: chat <text|tool>');
+    const recorded: unknown[] = [];
+    const model = wrapLanguageModel({
+      model: models.agent,
+      middleware: {
+        wrapStream: async ({ doStream }) => {
+          const { stream, ...rest } = await doStream();
+          const tap = new TransformStream<LanguageModelV4StreamPart, LanguageModelV4StreamPart>({
+            transform(chunk, controller) {
+              recorded.push(chunk);
+              controller.enqueue(chunk);
+            },
+          });
+          return { stream: stream.pipeThrough(tap), ...rest };
+        },
+      },
+    });
+    const full = createChatTools({} as never, 0, { acceptedVersion: null });
+    // Same names, descriptions and input schemas as production; no execute, so the turn stops at the call.
+    const tools = Object.fromEntries(
+      Object.entries(full).map(([name, t]) => [name, tool({ description: t.description, inputSchema: t.inputSchema as never })]),
+    );
+    const system =
+      'You are the service copilot chat agent for a return case: return, changed mind, Nexon X15 laptop, order 4903, ' +
+      '14 days since purchase, rule RET-1 (14-day return window) passes, current proposal: accept (route auto). Reply in Polish.';
+    const prompt =
+      scenario === 'text'
+        ? 'Na jakiej podstawie proponujesz akceptację?'
+        : 'Doprecyzuj uzasadnienie (decyzja bez zmian, akceptacja) i zapisz zaktualizowaną propozycję, cytując RET-1.';
+    const started = Date.now();
+    const r = streamText({
+      model,
+      system,
+      prompt,
+      tools,
+      toolChoice: scenario === 'tool' ? { type: 'tool', toolName: 'submit_revised_proposal' } : 'none',
+      providerOptions: reasoningOptions(env.CHAT_REASONING_EFFORT),
+    });
+    await r.consumeStream();
+    const parts = recorded.filter((p) => (p as { type: string }).type !== 'raw');
+    save(`chat-${scenario}`, {
+      model: env.AGENT_MODEL,
+      requestSummary: { scenario, prompt, toolChoice: scenario === 'tool' ? 'submit_revised_proposal' : 'none' },
+      latencyMs: Date.now() - started,
+      streamParts: parts,
+    });
   } else {
-    throw new Error('usage: capture <vision|jev|agent> ...');
+    throw new Error('usage: capture <vision|jev|agent|chat> ...');
   }
 }
 

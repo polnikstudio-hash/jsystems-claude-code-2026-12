@@ -1,11 +1,11 @@
 /**
  * POST /api/cases and POST /api/cases/{id}/retry (ADR-002 §3.5, §5).
- * PROVISIONAL FAKES for the model clients, see test/integration/pipeline/pipeline.test.ts header.
+ * Model-client fakes come from live captures (test/helpers/captures.ts).
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ImageAnalysis, ProposalDraft } from '@/domain/types';
+import type { ProposalDraft } from '@/domain/types';
 import { createCaseRequest, retryCaseRequest } from '@/server/api/cases';
 import { ModelTimeoutError } from '@/server/ai/models';
 import { casesRepo } from '@/server/db';
@@ -13,7 +13,8 @@ import { tryLock, unlock } from '@/server/pipeline/locks';
 import type { PipelineDeps } from '@/server/pipeline';
 import { getPolicies, getProductCards, initServer } from '@/server/startup';
 import { createSseParser, type SseEvent } from '@/ui/sse';
-import { image, jev, thresholds } from '../../unit/domain/routing/fixtures';
+import { thresholds } from '../../unit/domain/routing/fixtures';
+import { autoAcceptJev, returnAnalysis, returnDraft } from '../../helpers/captures';
 import { createTestDb, disposeTestDb, type TestDb } from '../../helpers/db';
 import { TMP_DIR } from '../../helpers/template-db';
 
@@ -23,18 +24,15 @@ let t: TestDb;
 let uploadsDir: string;
 let agentFails = false;
 
-const draft: ProposalDraft = {
-  decision: 'accept', headlinePl: 'Zwrot.', justificationPl: 'RET-1.', citedRuleIds: ['RET-1'], knownIssueQuote: null,
-  conflictsPl: [], nextStepsPl: [], missingInfoPl: [], injectionSuspected: false,
-};
+const draft: ProposalDraft = returnDraft();
 
 function deps(): PipelineDeps {
   return {
     db: t.db,
     uploadsDir,
     businessDate: BD,
-    vision: { analyse: vi.fn(async () => ({ ...image(), model: 'fake', promptVariant: 'vision-return', sentWidth: 1, sentHeight: 1, sentBytes: 1, latencyMs: 1 }) as ImageAnalysis) },
-    jev: { judge: vi.fn(async () => jev({ rec: { accept: 0.95, reject: 0.03, partial_refund: 0.02 }, next: { auto: 0.95, human: 0.03, ask_info: 0.02 } })) },
+    vision: { analyse: vi.fn(async () => returnAnalysis()) },
+    jev: { judge: vi.fn(async () => autoAcceptJev(thresholds)) },
     proposal: {
       propose: vi.fn(async () => {
         if (agentFails) throw new ModelTimeoutError('agent');

@@ -1,0 +1,75 @@
+{
+  "capturedAt": "2026-12-03T19:04:29.156Z",
+  "aiSdkVersion": "7.0.188",
+  "providerVersion": "3.1.0",
+  "model": "openai/gpt-6-luna",
+  "requestSummary": {
+    "promptVariant": "agent-return",
+    "scenario": "return-changed-mind"
+  },
+  "latencyMs": 7172,
+  "result": {
+    "initialResponseMessages": [],
+    "_output": {
+      "decision": "needs_info",
+      "headlinePl": "Proszę uzupełnić numer zamówienia, aby zweryfikować zakup przed dalszą oceną zwrotu.",
+      "justificationPl": "- System wskazuje **11 dni od zakupu**, czyli termin mieści się w 14 dniach przewidzianych dla zmiany zdania (RET-1). Data zakupu pochodzi jednak z formularza i jest niezweryfikowana, ponieważ nie znaleziono zamówienia.\n- Do weryfikacji zgłoszenia potrzebny jest numer zamówienia. Jeśli zwrot będzie dalej rozpatrywany, stan urządzenia, kompletność i oryginalne opakowanie należy sprawdzić przy jego odbiorze (RET-2).",
+      "citedRuleIds": [
+        "RET-1",
+        "RET-2"
+      ],
+      "knownIssueQuote": null,
+      "conflictsPl": [],
+      "nextStepsPl": [
+        "Poprosić klienta o numer zamówienia.",
+        "Po otrzymaniu numeru zweryfikować zamówienie i datę zakupu, a następnie kontynuować ocenę zwrotu.",
+        "W razie dalszego rozpatrywania zwrotu sprawdzić przy odbiorze, czy urządzenie jest kompletne i znajduje się w oryginalnym opakowaniu."
+      ],
+      "missingInfoPl": [
+        "Numer zamówienia potrzebny do weryfikacji zakupu i daty."
+      ],
+      "injectionSuspected": false
+    },
+    "totalUsage": {
+      "inputTokens": 1704,
+      "inputTokenDetails": {
+        "noCacheTokens": 1704,
+        "cacheReadTokens": 0,
+        "cacheWriteTokens": 1701
+      },
+      "outputTokens": 542,
+      "outputTokenDetails": {
+        "textTokens": 306,
+        "reasoningTokens": 236
+      },
+      "totalTokens": 2246,
+      "raw": {
+        "prompt_tokens": 1704,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 1701,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "completion_tokens": 542,
+        "completion_tokens_details": {
+          "reasoning_tokens": 236,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        },
+        "total_tokens": 2246,
+        "cost": 0,
+        "cost_details": {
+          "upstream_inference_cost": 0.000483925,
+          "upstream_inference_prompt_cost": 0.000212925,
+          "upstream_inference_completions_cost": 0.000271
+        },
+        "is_byok": true
+      }
+    },
+    "stoppedBy": "model",
+    "response": {
+      "headers": {}
+    }
+  }
+}
