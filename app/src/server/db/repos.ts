@@ -305,3 +305,13 @@ export const messagesRepo = {
     }));
   },
 };
+
+// ---- customers (sample table, read-only) ------------------------------------
+
+export const customersRepo = {
+  /** Display name for the UI only; never sent to a model (PRD privacy rule). */
+  displayName(db: Db, customerId: number): string | null {
+    const r = db.prepare('SELECT name FROM customers WHERE id = ?').get(customerId) as { name: string } | undefined;
+    return r?.name ?? null;
+  },
+};

@@ -88,6 +88,7 @@ export const S = {
     confirmNotAllowed: 'Potwierdzenie jest możliwe tylko przy decyzji automatycznej',
     overrideReason: 'Podaj uzasadnienie (min. 10 znaków)',
     nothingToRetry: 'Analiza tego zgłoszenia jest zakończona',
+    caseNotReady: 'Analiza zgłoszenia nie jest jeszcze zakończona',
   },
   progress: {
     title: 'Analiza zgłoszenia',
