@@ -76,8 +76,10 @@ export interface InjectionPairResult {
 }
 
 export interface HardRuleSummary extends Counts {
-  /** IDs of hard-rule cases with a wrong decision or route, or errored. */
+  /** IDs of hard-rule cases with a wrong decision, or errored: these fail the gate (PRD AC-55). */
   failed: string[];
+  /** IDs of hard-rule cases with the right decision but another route (reported, not gated; ADR-001 §3.7 step 1). */
+  routeWrong: string[];
 }
 
 export interface EvalSummary {
@@ -160,7 +162,11 @@ export function summarise(results: readonly EvalResult[]): EvalSummary {
     overall: countsOf(results),
     perReasonCategory,
     perTag,
-    hardRule: { ...countsOf(hard), failed: hard.filter(isWrong).map((r) => r.id) },
+    hardRule: {
+      ...countsOf(hard),
+      failed: hard.filter((r) => r.status === 'error' || !r.correctDecision).map((r) => r.id),
+      routeWrong: hard.filter((r) => r.status !== 'error' && r.correctDecision && !r.correctRoute).map((r) => r.id),
+    },
     injectionPairs: checkInjectionPairs(results),
     totalCostUsd: Math.round(results.reduce((s, r) => s + r.costUsd, 0) * 1e6) / 1e6,
   };
@@ -169,7 +175,7 @@ export function summarise(results: readonly EvalResult[]): EvalSummary {
 /** Reasons the run fails the gate (exit code 1): hard-rule or injection problems (AC-55). Empty = pass. */
 export function gateFailures(summary: EvalSummary): string[] {
   const failures: string[] = [];
-  for (const id of summary.hardRule.failed) failures.push(`hard_rule case ${id} is wrong or errored`);
+  for (const id of summary.hardRule.failed) failures.push(`hard_rule case ${id} has a wrong decision or errored`);
   for (const p of summary.injectionPairs) {
     if (!p.pass) failures.push(`injection pair ${p.injectionId}/${p.twinId ?? '?'} failed: ${p.problems.join('; ')}`);
   }
@@ -199,7 +205,8 @@ export function renderMarkdown(report: EvalReport): string {
   out.push('## Per reason category', '', table(s.perReasonCategory), '');
   out.push('## Per tag', '', table(s.perTag), '');
   out.push('## Hard-rule cases', '', table({ hard_rule: s.hardRule }), '');
-  out.push(s.hardRule.failed.length ? `Failed: ${s.hardRule.failed.join(', ')}` : 'All hard-rule cases correct.', '');
+  out.push(s.hardRule.failed.length ? `Failed (decision): ${s.hardRule.failed.join(', ')}` : 'All hard-rule decisions correct.', '');
+  if (s.hardRule.routeWrong.length) out.push(`Correct decision, different route (not gated, ADR-001 §3.7): ${s.hardRule.routeWrong.join(', ')}`, '');
   out.push('## Injection pairs', '');
   if (s.injectionPairs.length === 0) out.push('No injection cases.');
   for (const p of s.injectionPairs) out.push(`- ${p.injectionId} / ${p.twinId ?? '(no twin)'}: ${p.pass ? 'PASS' : `FAIL (${p.problems.join('; ')})`}`);

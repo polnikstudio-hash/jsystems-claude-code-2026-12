@@ -36,8 +36,10 @@ if (result.status === 'no_safe_thresholds') {
 console.log(`\nRecommended: ${JSON.stringify(result.best.thresholds)}`);
 if (write) {
   const configFile = path.join(appDir, 'config/jev-thresholds.json');
-  writeThresholdsConfig(configFile, result.best.thresholds, path.basename(reportFile));
-  console.log(`Updated ${configFile} (sourceReport: ${path.basename(reportFile)}). Commit it together with the report.`);
+  // ADR-000: sourceReport is "eval/reports/<file>.json", relative to app/.
+  const sourceReport = `eval/reports/${path.basename(reportFile)}`;
+  writeThresholdsConfig(configFile, result.best.thresholds, sourceReport);
+  console.log(`Updated ${configFile} (sourceReport: ${sourceReport}). Commit it together with the report.`);
   // Informational: loadThresholds validates the file we just wrote.
   loadThresholds(configFile);
 } else {

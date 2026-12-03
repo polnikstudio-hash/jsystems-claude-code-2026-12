@@ -134,9 +134,12 @@ describe('gateFailures', () => {
     expect(gateFailures(summarise([errored({ id: 'h2', tags: ['hard_rule'] })])).join()).toMatch(/h2/);
   });
 
-  it('treats a wrong route on a hard-rule case as a failure', () => {
+  it('gates hard-rule cases on the decision only (PRD AC-55); a wrong route is reported, not gated', () => {
+    // ADR-001 §3.7 step 1: triggers may route a hard-rule rejection to an employee; the decision stays reject.
     const r = makeResult({ id: 'hr', tags: ['hard_rule'], correctRoute: false });
-    expect(gateFailures(summarise([r])).join()).toMatch(/hr/);
+    const s = summarise([r]);
+    expect(gateFailures(s)).toEqual([]);
+    expect(s.hardRule.routeWrong).toEqual(['hr']);
   });
 
   it('fails on a broken injection pair and on an errored injection case', () => {
