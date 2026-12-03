@@ -1,0 +1,107 @@
+{
+  "$source": "https://cemet.pl/pl/ (extracted 2026-12-03 with Playwright CLI, headed Chrome, after cookie consent)",
+  "colors": {
+    "brand": {
+      "primary": "#003468",
+      "accent": "#007AC3",
+      "green": "#81B917",
+      "greenDark": "#548100",
+      "steel": "#86919D",
+      "error": "#C62828",
+      "success": "#548100"
+    },
+    "background": {
+      "default": "#FFFFFF",
+      "light": "#EFF1F5",
+      "navBar": "#003468",
+      "overlay": "rgba(0, 52, 104, 0.6)"
+    },
+    "text": {
+      "primary": "#000000",
+      "heading": "#003468",
+      "link": "#007AC3",
+      "secondary": "#86919D",
+      "onDark": "#FFFFFF"
+    }
+  },
+  "typography": {
+    "fontFamily": {
+      "primary": "\"Open Sans\", Arial, sans-serif"
+    },
+    "fontSource": "Google Fonts: Open Sans 300, 400, 400italic, 600, 700, 700italic, 800 (latin, latin-ext)",
+    "fontWeights": { "light": 300, "regular": 400, "semibold": 600, "bold": 700, "extrabold": 800 },
+    "fontSize": {
+      "xs": "12px",
+      "sm": "13px",
+      "base": "14px",
+      "md": "16px",
+      "lg": "24px",
+      "xl": "30px",
+      "display": "40px"
+    },
+    "lineHeight": { "tight": "1.0", "heading": "1.15", "base": "1.3", "relaxed": "1.5" }
+  },
+  "spacing": {
+    "1": "4px", "2": "8px", "3": "12px", "4": "16px",
+    "5": "20px", "6": "24px", "8": "32px", "15": "60px"
+  },
+  "borderRadius": {
+    "none": "0px",
+    "sm": "4px",
+    "md": "8px",
+    "full": "999px",
+    "circle": "50%"
+  },
+  "layout": {
+    "containerWidth": "1170px"
+  },
+  "components": {
+    "button": {
+      "primary": {
+        "backgroundColor": "#007AC3", "color": "#FFFFFF",
+        "padding": "0 18px", "height": "36px", "borderRadius": "4px",
+        "fontSize": "14px", "fontWeight": 600, "border": "1px solid transparent"
+      },
+      "onGreen": { "backgroundColor": "#548100", "color": "#FFFFFF" },
+      "secondary": { "backgroundColor": "#86919D", "color": "#FFFFFF" }
+    },
+    "header": {
+      "backgroundColor": "#FFFFFF",
+      "tagline": { "color": "#007AC3", "fontSize": "24px", "fontWeight": 700, "fontStyle": "italic" }
+    },
+    "nav": {
+      "backgroundColor": "#003468",
+      "color": "#FFFFFF", "fontSize": "14px", "fontWeight": 600, "padding": "0 20px",
+      "highlight": { "backgroundColor": "#81B917", "color": "#FFFFFF", "textTransform": "uppercase" },
+      "dropdown": { "backgroundColor": "#EFF1F5" }
+    },
+    "hero": {
+      "title": { "color": "#FFFFFF", "fontSize": "40px", "fontWeight": 800, "lineHeight": "46px", "textTransform": "uppercase" },
+      "body": { "color": "#FFFFFF", "fontSize": "16px", "lineHeight": "24px" }
+    },
+    "tile": {
+      "title": { "fontSize": "30px", "fontWeight": 300, "lineHeight": "30px" },
+      "variants": {
+        "navy": { "backgroundColor": "#003468", "color": "#FFFFFF" },
+        "green": { "backgroundColor": "#81B917", "color": "#FFFFFF" },
+        "light": { "backgroundColor": "#EFF1F5", "color": "#86919D" }
+      }
+    },
+    "sectionTitle": { "color": "#003468", "fontSize": "30px", "fontWeight": 300 },
+    "card": {
+      "backgroundColor": "#EFF1F5",
+      "title": { "color": "#003468", "fontSize": "16px", "fontWeight": 600, "lineHeight": "22px", "textTransform": "uppercase" },
+      "body": { "color": "#000000", "fontSize": "12px" }
+    },
+    "input": {
+      "backgroundColor": "#EFF1F5", "color": "#000000", "height": "44px",
+      "padding": "0 40px 0 10px", "borderRadius": "0px", "placeholderStyle": "italic"
+    },
+    "footer": {
+      "backgroundColor": "#EFF1F5",
+      "heading": { "color": "#003468", "fontSize": "14px", "fontWeight": 700, "textTransform": "uppercase" },
+      "link": { "color": "#003468", "fontSize": "13px" },
+      "copyright": { "color": "#86919D", "fontSize": "12px" }
+    }
+  }
+}
