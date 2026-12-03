@@ -12,13 +12,9 @@ function tmpFile(content: string): { file: string; cleanup: () => void } {
 }
 
 describe('config loaders', () => {
-  it('loads the default thresholds', () => {
-    expect(loadThresholds()).toEqual({
-      known_issue_match: 0.8,
-      user_caused_damage: 0.8,
-      recommended_decision: 0.8,
-      next_step: 0.8,
-    });
+  it('loads the thresholds from config/jev-thresholds.json', () => {
+    const file = JSON.parse(fs.readFileSync(path.resolve('config/jev-thresholds.json'), 'utf8')) as { thresholds: unknown };
+    expect(loadThresholds()).toEqual(file.thresholds);
   });
 
   it('loads the default known issues', () => {

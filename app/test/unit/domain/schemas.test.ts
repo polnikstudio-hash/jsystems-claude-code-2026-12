@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { decisionRequestSchema, fieldErrorsFrom, makeCaseFormSchema } from '@/domain/schemas/api';
@@ -82,9 +82,11 @@ describe('config files', () => {
     expect(entries.find((e) => e.productId === 12)?.classification).toBe('info');
   });
 
-  it('jev-thresholds.json is valid with defaults of 0.80', () => {
+  it('jev-thresholds.json is valid, tuned on a committed report (ADR-000, T-17)', () => {
     const cfg = thresholdsConfigSchema.parse(JSON.parse(readFileSync(path.join(root, 'config/jev-thresholds.json'), 'utf8')));
-    expect(Object.values(cfg.thresholds)).toEqual([0.8, 0.8, 0.8, 0.8]);
+    for (const v of Object.values(cfg.thresholds)) expect(v >= 0.5 && v <= 1).toBe(true);
+    expect(cfg.sourceReport).toMatch(/^eval\/reports\/\d{4}-\d{2}-\d{2}-\d{4}\.json$/);
+    expect(existsSync(path.join(root, cfg.sourceReport!))).toBe(true);
   });
 
   it('rejects a threshold below 0.5', () => {

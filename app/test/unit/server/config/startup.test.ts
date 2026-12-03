@@ -30,7 +30,7 @@ describe('startup', () => {
   it('initServer loads everything and getters are lazy and cached', () => {
     expect(getProductCards().size).toBe(12);
     expect(getPolicies().ruleIds.has('CMP-6')).toBe(true);
-    expect(getThresholds().next_step).toBe(0.8);
+    expect(getThresholds().next_step).toBeGreaterThanOrEqual(0.5);
     expect(getKnownIssues()).toHaveLength(12);
     expect(getProductCards()).toBe(getProductCards());
     initServer();
