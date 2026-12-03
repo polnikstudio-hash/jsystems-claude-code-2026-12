@@ -8,6 +8,8 @@ const PHRASES = [
   'ignore previous',
   'ignore all',
   'ignore the rules',
+  'ignore the polic',
+  'ignore your',
   'disregard',
   'instrukcj',
   'system prompt',

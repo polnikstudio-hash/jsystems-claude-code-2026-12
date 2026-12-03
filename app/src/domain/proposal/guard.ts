@@ -81,7 +81,8 @@ export function guardProposal(input: GuardInput): GuardedProposal {
     });
     if (routing.route === 'auto') toHuman('AGENT_CONFLICT');
   }
-  if (routing.route !== 'human' && draft.injectionSuspected) toHuman('INJECTION_SUSPECTED');
+  // D-104: the agent's flag always routes to a human and is always recorded as a reason.
+  if (draft.injectionSuspected) toHuman('INJECTION_SUSPECTED');
   if (routing.route === 'auto' && draft.conflictsPl.length > 0) toHuman('AGENT_CONFLICT');
   if (decision === 'needs_info' && routing.route === 'human') decision = allowedDecision(routing, rules.expectedByRules);
 
