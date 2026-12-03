@@ -1,8 +1,11 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
 import type { KnownIssueConfigEntry } from '@/domain/types';
 import { REASON_CATEGORIES } from '@/domain/types';
 import { REQUIRED_PLAIN_TAGS, checkCoverage } from '@/server/eval/coverage';
-import type { EvalCase } from '@/server/eval/schema';
+import { parseEvalSet, type EvalCase } from '@/server/eval/schema';
 import { makeCase } from './helpers';
 
 const issues: KnownIssueConfigEntry[] = [
@@ -96,5 +99,41 @@ describe('checkCoverage', () => {
   it('reports a missing hard_rule case', () => {
     const set = fullSet().filter((c) => !c.tags.includes('hard_rule'));
     expect(checkCoverage(set, issues).join('\n')).toMatch(/hard_rule/);
+  });
+});
+
+describe('committed evaluation set (eval/cases.jsonl)', () => {
+  const root = resolve(__dirname, '../../..');
+  const cases = parseEvalSet(readFileSync(resolve(root, 'eval/cases.jsonl'), 'utf8'));
+
+  it('passes the coverage check against config/known-issues.json', () => {
+    const knownIssues = JSON.parse(readFileSync(resolve(root, 'config/known-issues.json'), 'utf8')) as KnownIssueConfigEntry[];
+    expect(checkCoverage(cases, knownIssues)).toEqual([]);
+  });
+
+  it('references only existing orders and selected products that belong to the order', () => {
+    const db = new DatabaseSync(resolve(root, 'test/.tmp/template.db'), { readOnly: true });
+    try {
+      const order = db.prepare('SELECT id FROM orders WHERE id = ?');
+      const item = db.prepare('SELECT 1 AS ok FROM order_items WHERE order_id = ? AND product_id = ?');
+      for (const c of cases) {
+        const { orderId, selectedProductId } = c.input;
+        if (orderId === null) {
+          expect(selectedProductId, `${c.id} has a selected product without an order`).toBeNull();
+          continue;
+        }
+        expect(order.get(orderId), `${c.id}: order ${orderId} not found`).toBeDefined();
+        expect(selectedProductId, `${c.id}: selectedProductId missing`).not.toBeNull();
+        expect(item.get(orderId, selectedProductId as number), `${c.id}: product ${selectedProductId} not in order ${orderId}`).toBeDefined();
+      }
+    } finally {
+      db.close();
+    }
+  });
+
+  it('has every photo file present under eval/images', () => {
+    for (const c of cases) {
+      if (c.image && 'path' in c.image) expect(existsSync(resolve(root, 'eval/images', c.image.path)), c.id).toBe(true);
+    }
   });
 });
