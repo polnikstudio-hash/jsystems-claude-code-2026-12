@@ -95,6 +95,9 @@ export const S = {
     overrideReason: 'Podaj uzasadnienie (min. 10 znaków)',
     nothingToRetry: 'Analiza tego zgłoszenia jest zakończona',
     caseNotReady: 'Analiza zgłoszenia nie jest jeszcze zakończona',
+    chatMessageEmpty: 'Wpisz wiadomość do agenta',
+    chatMessageTooLong: 'Wiadomość może mieć najwyżej 4000 znaków',
+    chatMessageInvalid: 'Wiadomość ma niepoprawny format',
   },
   progress: {
     title: 'Analiza zgłoszenia',
@@ -318,6 +321,17 @@ export const S = {
     knownIssueFrom: (title: string) => `Znany problem z karty produktu „${title}”:`,
     updated: 'Zaktualizowana propozycja',
     defaultNextStep: 'Zweryfikuj propozycję i podejmij decyzję w panelu.',
+  },
+  chatRevision: {
+    closed: 'Zgłoszenie jest zamknięte — nie można zmienić propozycji.',
+    hardRule: 'Reguła twarda nie jest spełniona — decyzja musi pozostać „Odrzucenie”.',
+    partialRefund: 'Agent AI nie proponuje częściowego zwrotu — decyzję w takim przypadku podejmuje pracownik.',
+    autoLocked: (decision: string) =>
+      `Decyzja automatyczna („${decision}”) wynika z reguł i nie może zostać zmieniona; można co najwyżej poprawić uzasadnienie.`,
+    noAutomaticRow: 'Żadna reguła automatyczna nie potwierdza tej decyzji — propozycja pozostaje bez zmian.',
+    emptyJustification: 'Uzasadnienie nie może być puste.',
+    advisoryNote: 'Propozycja zapisana jako doradcza — decyzję nadal podejmuje pracownik.',
+    appliedNote: 'Propozycja zaktualizowana.',
   },
 } as const;
 

@@ -109,7 +109,7 @@ export function ChatPane({ detail, onReplyFinished }: Props) {
           const isUser = m.role === 'user';
           const isRevision = revisionIds.has(m.id);
           return (
-            <div key={m.id} className={isUser ? 'flex justify-end' : 'flex justify-start'}>
+            <div key={m.id} data-role={m.role} className={isUser ? 'flex justify-end' : 'flex justify-start'}>
               <div className={`max-w-[85%] px-4 py-2 ${isUser ? 'bg-bg-light' : 'border border-[#c8ced6] bg-white'}`}>
                 <div className="mb-1 text-[12px] font-semibold text-brand-steel">{isUser ? S.chat.you : S.chat.agent}</div>
                 {isRevision && <div className="mb-1 text-[12px] font-bold text-brand-green-dark">{S.chat.updatedProposal}</div>}
