@@ -1,0 +1,136 @@
+{
+  "base": "http://localhost:3105",
+  "ranAt": "2026-12-03T19:43:28.420Z",
+  "consoleErrors": [],
+  "log": [
+    {
+      "flow": "form",
+      "step": "empty form",
+      "screenshot": "01-form-empty.png",
+      "observed": {
+        "url": "/"
+      }
+    },
+    {
+      "flow": "form",
+      "step": "submit empty form: Polish field messages",
+      "screenshot": "02-form-validation.png",
+      "observed": {
+        "url": "/"
+      }
+    },
+    {
+      "flow": "return accept",
+      "step": "form with order 4903 loaded",
+      "screenshot": "03-form-filled-order.png",
+      "observed": {
+        "url": "/"
+      }
+    },
+    {
+      "flow": "return accept",
+      "step": "progress view while the pipeline runs",
+      "screenshot": "04-progress.png",
+      "observed": {
+        "url": "/"
+      }
+    },
+    {
+      "flow": "return accept",
+      "step": "case view after analysis",
+      "screenshot": "05-case-return-open.png",
+      "observed": {
+        "url": "/cases/20",
+        "routeShown": [
+          "Wymaga decyzji pracownika"
+        ],
+        "confirmEnabled": false
+      }
+    },
+    {
+      "flow": "return accept",
+      "step": "accepted by override",
+      "screenshot": "06-case-return-closed.png",
+      "observed": {
+        "url": "/cases/20"
+      }
+    },
+    {
+      "flow": "warranty reject",
+      "step": "complaint after 24 months: hard rule rejection",
+      "screenshot": "07-case-warranty-reject.png",
+      "observed": {
+        "url": "/cases/21",
+        "routeShown": [
+          "Wymaga decyzji pracownika"
+        ],
+        "confirmEnabled": false,
+        "warrantyRow": "Gwarancja (24 miesiące) do 2026-06-30 niespełniona",
+        "decisionHeading": "Agent |  | Dzień dobry, | "
+      }
+    },
+    {
+      "flow": "human override",
+      "step": "complaint without order: employee decides",
+      "screenshot": "08-case-human.png",
+      "observed": {
+        "url": "/cases/22",
+        "routeShown": [
+          "Wymaga decyzji pracownika"
+        ],
+        "confirmEnabled": false
+      }
+    },
+    {
+      "flow": "human override",
+      "step": "override with 9 characters: validation message",
+      "screenshot": "09-override-too-short.png",
+      "observed": {
+        "url": "/cases/22",
+        "validationShown": true
+      }
+    },
+    {
+      "flow": "human override",
+      "step": "closed by override; chat input disabled",
+      "screenshot": "10-case-human-closed.png",
+      "observed": {
+        "url": "/cases/22",
+        "chatDisabled": true
+      }
+    },
+    {
+      "flow": "more info + chat",
+      "step": "photo without device",
+      "screenshot": "11-case-more-info.png",
+      "observed": {
+        "url": "/cases/23",
+        "routeShown": [
+          "Potrzebne informacje"
+        ],
+        "confirmEnabled": false
+      }
+    },
+    {
+      "flow": "more info + chat",
+      "step": "chat reply after asking for a revision",
+      "screenshot": "12-chat-revision.png",
+      "observed": {
+        "url": "/cases/23",
+        "routeShown": [
+          "Wymaga decyzji pracownika"
+        ],
+        "confirmEnabled": false,
+        "updatedProposalBadge": true
+      }
+    },
+    {
+      "flow": "list",
+      "step": "case list with open and closed cases",
+      "screenshot": "13-case-list.png",
+      "observed": {
+        "url": "/cases"
+      }
+    }
+  ]
+}

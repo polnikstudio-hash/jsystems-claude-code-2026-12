@@ -1,0 +1,23 @@
+{
+  "base": "http://localhost:3105",
+  "ranAt": "2026-12-03T19:37:51.000Z",
+  "consoleErrors": [],
+  "log": [
+    {
+      "flow": "error + retry",
+      "step": "vision step fails: error banner with retry",
+      "screenshot": "14-analysis-error.png",
+      "observed": {
+        "url": "/"
+      }
+    },
+    {
+      "flow": "error + retry",
+      "step": "retry runs the failed step again and fails again with the same message",
+      "screenshot": "15-analysis-error-retried.png",
+      "observed": {
+        "url": "/"
+      }
+    }
+  ]
+}
