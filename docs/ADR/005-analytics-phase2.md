@@ -1,7 +1,7 @@
 # ADR-005: Analytics and Override Statistics (Phase 2)
 
 **Date:** 2026-12-03
-**Status:** Proposed (Phase 2; implement after the MVP is accepted)
+**Status:** Accepted 2026-12-03 (Phase 2; implement after the MVP is merged)
 **Relates to:** `docs/ADR/000-main-architecture.md`, PRD sections 4.9–4.10, 11.6, AC-57–AC-66
 
 ---
