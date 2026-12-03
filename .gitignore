@@ -44,7 +44,8 @@ playwright/.cache/
 .codex/*.sqlite*
 
 # Private agent briefs and Java build artifacts
-.agent-briefs/
+/.agent-briefs/
+/.agent-logs/
 **/target/
 *.class
 /.idea
