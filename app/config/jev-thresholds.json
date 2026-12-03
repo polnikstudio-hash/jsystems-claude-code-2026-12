@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "sourceReport": null,
+  "thresholds": {
+    "known_issue_match": 0.8,
+    "user_caused_damage": 0.8,
+    "recommended_decision": 0.8,
+    "next_step": 0.8
+  }
+}
