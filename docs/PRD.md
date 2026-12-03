@@ -394,7 +394,7 @@ Two short Polish documents, each rule with an ID, derived from the product cards
 | Aurix View 27Q | Up to 3 dead subpixels | Excluding: within ISO norm | — |
 | Pixelon P9 Pro | Back glass cracks after drops below 1 m | Excluding: mechanical damage, paid repair possible | — |
 | Velar Watch 2 | Damage after diving with equipment (5 ATM seal) | Excluding: not covered | — |
-| Nexon X15 Creator | Not affected by the X15 battery issue | Excluding for that symptom | — |
+| Nexon X15 Creator | Not affected by the X15 battery issue | Information only: the X15 battery replacement (CMP-3) does not apply; a battery complaint needs service diagnosis and an employee decision (CMP-6) | — |
 | Nexon X13 Air | Hinges sensitive to opening by the lid corner | Information only (no serial defect) | — |
 | Nexon Tab S8 | Stylus sold separately | Information only (completeness) | — |
 | Pixelon P9 Lite, PrimeLink AX6, Velar Slim 17 | No known serial defects | — | — |
@@ -423,6 +423,7 @@ Two short Polish documents, each rule with an ID, derived from the product cards
 ## 12. Further Notes
 
 - **Assumptions (confirmed with the user on 2026-12-03):** known-issue entries are classified as qualifying or excluding (11.3); purchase date is the proxy for production batch; "wrong item delivered" and "damaged in transport" are seller faults verified by the image; partial refund is decided only by an employee; missing or problematic orders route to a human; override requires a reason and closes the case; chat revisions do not re-run rules or Jev; Polish UI for internal staff.
+- **Nexon X15 Creator battery complaints (decided with the user on 2026-12-03):** the Creator card entry is information only, not an excluding issue. A Creator battery complaint within warranty is neither accepted under the X15 known issue nor rejected; it is routed to an employee as a warranty complaint without a qualifying known issue (CMP-6). The evaluation set labels such cases "send to a human".
 - **Reason category field:** the brief does not list a reason category field; it is added to the form because the rules (wrong item, transport damage), the evaluation coverage and the Phase 2 statistics depend on it.
 - **Delivery date:** the data has no delivery date; the order date is used for the 14-day windows.
 - **Jev model ID:** `typesafe/jev-1.13` is not in OpenRouter's chat model list, but it is available through OpenRouter's Decisions API (alpha), which returns native probabilities for boolean and choice questions; confirmed during the ADR on 2026-12-03.

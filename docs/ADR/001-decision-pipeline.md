@@ -58,11 +58,11 @@ Steps 2 and 4 are pure code and run in milliseconds. Each step's output is saved
 | CMP-5 | Transport damage reported within 14 days of purchase is a seller responsibility; later reports are decided by an employee |
 | CMP-6 | Warranty complaints without a qualifying known issue require service diagnosis and an employee decision |
 
-- `server/policies` loads both files at startup, parses IDs with the pattern "line starts with `RET-n` or `CMP-n`", and fails startup if any ID in the table above is missing.
+- `server/policies` loads both files at startup, parses IDs from Markdown heading lines whose text starts with `RET-n` or `CMP-n` (e.g. `### RET-1 — …`; the leading `#` marks are skipped), and fails startup if any ID in the table above is missing.
 
 ### 3.3 Product cards (`server/kb`)
 - Loads every `*.md` in `KB_DIR` at startup. Extracts: title, product ID from the "ID w bazie" line, category, the full "Znane problemy" section text (first paragraph after the heading = entry quote).
-- `config/known-issues.json` holds, per product ID: `entryId`, `classification` (`qualifying` | `excluding` | `info` | `none`), `symptom` (short English label for prompts, e.g. "battery degradation / sudden shutdown"), optional `window` (`purchasedFrom`, `purchasedTo`, inclusive ISO dates), optional `remedy` (`repair_or_replace` | `replace` | `paid_repair` | null). Values follow PRD section 11.3. The quote text always comes from the card file, never from config.
+- `config/known-issues.json` holds, per product ID: `entryId`, `classification` (`qualifying` | `excluding` | `info` | `none`), `symptom` (short English label for prompts, e.g. "battery degradation / sudden shutdown"), optional `window` (`purchasedFrom`, `purchasedTo`, inclusive ISO dates), optional `remedy` (`repair_or_replace` | `replace` | `paid_repair` | null). Values follow PRD section 11.3. The quote text always comes from the card file, never from config. Entries of class `info` never qualify or exclude; the Nexon X15 Creator entry is `info` (decided 2026-12-03), so a Creator battery complaint within warranty routes to a human through `WARRANTY_NO_KNOWN_ISSUE` (CMP-6).
 - Startup check: every product ID in the config has a card and vice versa; mismatch fails startup.
 - Product resolution: with a selected order item → product ID from the order. Without an order → the form model is normalised (lowercase, trimmed, collapsed spaces) and matched by exact name against `products.name`; if exactly one product matches, it is used with status `unverified`; otherwise no product is resolved. Card lookup is by product ID only (so "Nexon X15 Creator" never resolves to the "Nexon X15" card).
 
