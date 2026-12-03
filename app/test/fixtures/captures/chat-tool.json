@@ -1,0 +1,646 @@
+{
+  "capturedAt": "2026-12-03T19:09:22.536Z",
+  "aiSdkVersion": "7.0.188",
+  "providerVersion": "3.1.0",
+  "model": "openai/gpt-6-luna",
+  "requestSummary": {
+    "scenario": "tool",
+    "prompt": "Doprecyzuj uzasadnienie (decyzja bez zmian, akceptacja) i zapisz zaktualizowaną propozycję, cytując RET-1.",
+    "toolChoice": "submit_revised_proposal"
+  },
+  "latencyMs": 2154,
+  "streamParts": [
+    {
+      "type": "stream-start",
+      "warnings": []
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-start",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "toolName": "submit_revised_proposal"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": ""
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": "{\""
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": "decision"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": "\":\""
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": "accept"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": "\",\""
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": "just"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": "ification"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": "Pl"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": "\":\""
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": "Ak"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": "cept"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": "uję"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": " zw"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": "rot"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": " laptop"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": "a"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": " Nexon"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": " X15"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": " w ramach"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": " odstą"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": "pienia"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": " z pow"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": "odu zm"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": "iany decyzji"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": ". Od zak"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": "upu minę"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": "ło 14"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": " dni, więc"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": " zgłoszenie"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": " mieści się w"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": " obowiązującym"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": " 14-dni"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": "owym terminie zwrot"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": "u. Proszę"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": " przekazać sprawę"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": " do standardowej obsługi zw"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": "rotu.\",\""
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": "citedRuleIds\":[\"RET"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "delta": "-1\"]}"
+    },
+    {
+      "type": "tool-input-end",
+      "id": "call_UMJV6hKdYguIxWTp7rTMfF9B"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "call_UMJV6hKdYguIxWTp7rTMfF9B",
+      "toolName": "submit_revised_proposal",
+      "input": "{\"decision\":\"accept\",\"justificationPl\":\"Akceptuję zwrot laptopa Nexon X15 w ramach odstąpienia z powodu zmiany decyzji. Od zakupu minęło 14 dni, więc zgłoszenie mieści się w obowiązującym 14-dniowym terminie zwrotu. Proszę przekazać sprawę do standardowej obsługi zwrotu.\",\"citedRuleIds\":[\"RET-1\"]}",
+      "providerMetadata": {
+        "openrouter": {
+          "reasoning_details": []
+        }
+      }
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796324960-UuQIsFJQasG5n0k4w3yS"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "finish",
+      "finishReason": {
+        "unified": "tool-calls",
+        "raw": "tool_calls"
+      },
+      "usage": {
+        "inputTokens": {
+          "total": 403,
+          "noCache": 403,
+          "cacheRead": 0,
+          "cacheWrite": 0
+        },
+        "outputTokens": {
+          "total": 110,
+          "text": 110,
+          "reasoning": 0
+        },
+        "raw": {
+          "prompt_tokens": 403,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "completion_tokens": 110,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          },
+          "total_tokens": 513,
+          "cost": 0,
+          "cost_details": {
+            "upstream_inference_cost": 0.0000953,
+            "upstream_inference_prompt_cost": 0.0000403,
+            "upstream_inference_completions_cost": 0.000055
+          },
+          "is_byok": true
+        }
+      },
+      "providerMetadata": {
+        "openrouter": {
+          "usage": {
+            "promptTokens": 403,
+            "promptTokensDetails": {
+              "cachedTokens": 0
+            },
+            "completionTokens": 110,
+            "completionTokensDetails": {
+              "reasoningTokens": 0
+            },
+            "cost": 0,
+            "totalTokens": 513,
+            "costDetails": {
+              "upstreamInferenceCost": 0.0000953
+            }
+          },
+          "provider": "Azure",
+          "reasoning_details": []
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "capturedAt": "2026-12-03T19:04:01.940Z",
+  "aiSdkVersion": "7.0.188",
+  "providerVersion": "3.1.0",
+  "model": "openai/gpt-6-luna",
+  "requestSummary": {
+    "promptVariant": "vision-complaint",
+    "image": "laptop-1.png",
+    "sent": {
+      "width": 1512,
+      "height": 1568,
+      "bytes": 220539
+    },
+    "caseInput": {
+      "type": "complaint",
+      "category": "laptop",
+      "model": "Nexon X15",
+      "reasonCategory": "battery issue"
+    }
+  },
+  "latencyMs": 11564,
+  "result": {
+    "initialResponseMessages": [],
+    "_output": {
+      "deviceVisible": true,
+      "matchesDeclaredCategory": "yes",
+      "matchesOrderedProduct": null,
+      "damagePresent": true,
+      "damageDescription": "Pęknięta matryca: widoczne rozchodzące się promieniście pęknięcia z uszkodzeniem skupionym w dolnej lewej części ekranu.",
+      "likelyCause": "user",
+      "signsOfUse": "minor",
+      "resaleableAsNew": null,
+      "visibleText": "Esc, Tab, Caps, Shift, Ctrl, Fn, Alt, Q, W, E, R, T, Y, U, I, O, P, A, S, D, F, G, H, J, K, L, Z, X, C, V, B, N, M",
+      "descriptionPl": "Na zdjęciu widać otwarty laptop z wyświetlonym logo Windows i wskaźnikiem ładowania. Ekran jest pęknięty; uszkodzenie ma promienisty wzór z wyraźnym punktem w dolnej lewej części. Taki wzór jest zgodny z uszkodzeniem wskutek uderzenia, choć samego zdarzenia nie widać. Klawiatura jest przykryta przezroczystą osłoną."
+    },
+    "totalUsage": {
+      "inputTokens": 3478,
+      "inputTokenDetails": {
+        "noCacheTokens": 3478,
+        "cacheReadTokens": 0,
+        "cacheWriteTokens": 3475
+      },
+      "outputTokens": 728,
+      "outputTokenDetails": {
+        "textTokens": 278,
+        "reasoningTokens": 450
+      },
+      "totalTokens": 4206,
+      "raw": {
+        "prompt_tokens": 3478,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 3475,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "completion_tokens": 728,
+        "completion_tokens_details": {
+          "reasoning_tokens": 450,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        },
+        "total_tokens": 4206,
+        "cost": 0,
+        "cost_details": {
+          "upstream_inference_cost": 0.000798675,
+          "upstream_inference_prompt_cost": 0.000434675,
+          "upstream_inference_completions_cost": 0.000364
+        },
+        "is_byok": true
+      }
+    },
+    "stoppedBy": "model",
+    "response": {
+      "headers": {}
+    }
+  }
+}

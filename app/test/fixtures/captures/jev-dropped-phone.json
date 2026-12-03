@@ -1,0 +1,108 @@
+{
+  "capturedAt": "2026-12-03T19:03:43.450Z",
+  "aiSdkVersion": "7.0.188",
+  "providerVersion": "3.1.0",
+  "model": "typesafe/jev-1.13",
+  "requestSummary": {
+    "state": {
+      "case_type": "complaint",
+      "reason_category": "screen defect",
+      "product": "Pixelon P9 Pro",
+      "description": "Ekran pękł po upadku z biurka, teraz nie reaguje na dotyk.",
+      "known_issue_on_card": null,
+      "image": {
+        "deviceVisible": true,
+        "physicalDamage": "severe",
+        "liquidDamageSigns": "none"
+      },
+      "rules_expected_decision": null
+    },
+    "questions": [
+      "known_issue_match",
+      "user_caused_damage",
+      "recommended_decision",
+      "next_step"
+    ]
+  },
+  "latencyMs": 583,
+  "result": {
+    "answers": {
+      "known_issue_match": {
+        "type": "boolean",
+        "probability": 0.09
+      },
+      "user_caused_damage": {
+        "type": "boolean",
+        "probability": 0.98
+      },
+      "recommended_decision": {
+        "type": "choice",
+        "choice": "reject",
+        "probabilities": {
+          "accept": 0.15,
+          "reject": 0.85,
+          "partial_refund": 0
+        }
+      },
+      "next_step": {
+        "type": "choice",
+        "choice": "auto",
+        "probabilities": {
+          "auto": 0.85,
+          "human": 0.06,
+          "ask_info": 0.09
+        }
+      }
+    },
+    "usage": {
+      "inputTokens": 770,
+      "outputTokens": 117,
+      "totalTokens": 887
+    },
+    "warnings": [],
+    "rounding": {
+      "probabilityDecimals": 2,
+      "scoreDecimals": 2
+    },
+    "providerMetadata": {
+      "openrouter": {
+        "provider": "TypeSafe",
+        "answers": {
+          "known_issue_match": {},
+          "user_caused_damage": {},
+          "recommended_decision": {
+            "confidence": 0.77
+          },
+          "next_step": {
+            "confidence": 0.77
+          }
+        },
+        "usage": {
+          "cost": 0
+        }
+      }
+    },
+    "response": {
+      "id": "gen-dec-1796324623-zUkwJeTGVyxGXKPTxbcM",
+      "modelId": "typesafe/jev-1.13-20260917",
+      "timestamp": "2026-12-03T19:03:43.447Z",
+      "headers": {
+        "access-control-allow-origin": "*",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cf-ray": "a644d53e5d279e2a-WAW",
+        "connection": "keep-alive",
+        "content-encoding": "gzip",
+        "content-type": "application/json",
+        "date": "Thu, 03 Dec 2026 19:03:43 GMT",
+        "permissions-policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "referrer-policy": "no-referrer, strict-origin-when-cross-origin",
+        "server": "cloudflare",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-generation-id": "gen-dec-1796324623-zUkwJeTGVyxGXKPTxbcM",
+        "x-provider-name": "TypeSafe"
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "sourceReport": "eval/reports/2026-12-03-2017.json",
+  "thresholds": {
+    "known_issue_match": 0.85,
+    "user_caused_damage": 0.9,
+    "recommended_decision": 0.5,
+    "next_step": 0.5
+  }
+}

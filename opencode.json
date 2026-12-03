@@ -1,0 +1,19 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permissions": [
+    { "permission": "read", "pattern": "**", "action": "allow" },
+    { "permission": "glob", "pattern": "**", "action": "allow" },
+    { "permission": "grep", "pattern": "**", "action": "allow" },
+    { "permission": "edit", "pattern": "**", "action": "deny" },
+    { "permission": "edit", "pattern": ".agent-logs/**", "action": "allow" },
+    { "permission": "shell", "pattern": "*", "action": "deny" },
+    { "permission": "shell", "pattern": "node *", "action": "allow" },
+    { "permission": "shell", "pattern": "npx ctx7*", "action": "allow" },
+    { "permission": "shell", "pattern": "git log *", "action": "allow" },
+    { "permission": "shell", "pattern": "git show *", "action": "allow" },
+    { "permission": "shell", "pattern": "git add *", "action": "deny" },
+    { "permission": "shell", "pattern": "git commit *", "action": "deny" },
+    { "permission": "shell", "pattern": "git push *", "action": "deny" },
+    { "permission": "read", "pattern": "**/.env*", "action": "deny" }
+  ]
+}

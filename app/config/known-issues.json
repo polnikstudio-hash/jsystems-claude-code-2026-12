@@ -1,0 +1,88 @@
+[
+  {
+    "productId": 1,
+    "entryId": "x15-battery",
+    "classification": "qualifying",
+    "symptom": "accelerated battery degradation (below 60% capacity within 6 months) or sudden shutdown at 20-30% charge",
+    "window": { "purchasedFrom": "2025-10-01" },
+    "remedy": "replace"
+  },
+  {
+    "productId": 9,
+    "entryId": "sonicwave-crackle",
+    "classification": "qualifying",
+    "symptom": "right earcup crackling with ANC enabled",
+    "window": { "purchasedTo": "2024-10-31" },
+    "remedy": "replace"
+  },
+  {
+    "productId": 3,
+    "entryId": "probook-oled-flicker",
+    "classification": "excluding",
+    "symptom": "OLED screen flicker at 90 Hz after graphics driver 31.0.101, fixed by firmware update",
+    "remedy": null
+  },
+  {
+    "productId": 8,
+    "entryId": "view27q-dead-subpixels",
+    "classification": "excluding",
+    "symptom": "up to 3 dead subpixels (within ISO norm)",
+    "remedy": null
+  },
+  {
+    "productId": 5,
+    "entryId": "p9pro-back-glass",
+    "classification": "excluding",
+    "symptom": "back glass cracking after a drop from below 1 m (mechanical damage)",
+    "remedy": "paid_repair"
+  },
+  {
+    "productId": 10,
+    "entryId": "watch2-diving",
+    "classification": "excluding",
+    "symptom": "water damage after diving with equipment (5 ATM seal is not rated for diving)",
+    "remedy": null
+  },
+  {
+    "productId": 12,
+    "entryId": "x15creator-battery-info",
+    "classification": "info",
+    "symptom": "not affected by the Nexon X15 battery issue (different cell)",
+    "remedy": null
+  },
+  {
+    "productId": 2,
+    "entryId": "x13air-hinges-info",
+    "classification": "info",
+    "symptom": "hinges sensitive to opening by the lid corner (no serial defect)",
+    "remedy": null
+  },
+  {
+    "productId": 7,
+    "entryId": "tabs8-stylus-info",
+    "classification": "info",
+    "symptom": "stylus sold separately (completeness information)",
+    "remedy": null
+  },
+  {
+    "productId": 6,
+    "entryId": "p9lite-none",
+    "classification": "none",
+    "symptom": "no known serial defects",
+    "remedy": null
+  },
+  {
+    "productId": 11,
+    "entryId": "ax6-none",
+    "classification": "none",
+    "symptom": "no known serial defects",
+    "remedy": null
+  },
+  {
+    "productId": 4,
+    "entryId": "slim17-none",
+    "classification": "none",
+    "symptom": "no known serial defects",
+    "remedy": null
+  }
+]

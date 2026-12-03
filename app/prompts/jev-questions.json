@@ -1,0 +1,36 @@
+{
+  "known_issue_match": {
+    "type": "boolean",
+    "instructions": "Does the problem reported in this case match the known-issue text of this product's card? Answer no when there is no product card, when the entry is information only, or when the case is a return.",
+    "criteria": {
+      "true": "The reported symptom is the one described in the known-issue text.",
+      "false": "A different symptom, no product card, an information-only entry, or a return."
+    }
+  },
+  "user_caused_damage": {
+    "type": "boolean",
+    "instructions": "Do the description and the image description suggest damage caused by the user (drop, impact, liquid, misuse)?",
+    "criteria": {
+      "true": "A drop, impact, liquid, diving or other misuse is described or visible.",
+      "false": "No sign of user-caused damage, or the damage is attributable to transport or manufacturing."
+    }
+  },
+  "recommended_decision": {
+    "type": "choice",
+    "instructions": "Given the facts and the computed rule results, which decision fits this case?",
+    "criteria": {
+      "accept": "Accept the complaint or return.",
+      "reject": "Reject the complaint or return.",
+      "partial_refund": "Partial refund, for a return with minor signs of use."
+    }
+  },
+  "next_step": {
+    "type": "choice",
+    "instructions": "Can this case be decided automatically, should an employee decide it, or is information from the customer missing?",
+    "criteria": {
+      "auto": "The facts are clear enough for an automatic proposal.",
+      "human": "An employee should decide (conflicting or unusual facts).",
+      "ask_info": "Information or a better photo from the customer is missing."
+    }
+  }
+}

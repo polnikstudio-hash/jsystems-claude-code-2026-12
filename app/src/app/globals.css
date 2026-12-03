@@ -1,0 +1,103 @@
+@import 'tailwindcss';
+
+/* Theme variables from assets/design-tokens.json (docs/design-guidelines.md). */
+@theme {
+  --color-brand-primary: #003468;
+  --color-brand-accent: #007ac3;
+  --color-brand-green: #81b917;
+  --color-brand-green-dark: #548100;
+  --color-brand-steel: #86919d;
+  --color-brand-error: #c62828;
+  --color-brand-success: #548100;
+  --color-bg-light: #eff1f5;
+  --color-text-primary: #000000;
+  --font-sans: 'Open Sans', Arial, sans-serif;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --container-page: 1170px;
+}
+
+html,
+body {
+  background: #ffffff;
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--color-brand-primary);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 18px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--color-brand-accent);
+}
+.btn-secondary {
+  background: var(--color-brand-steel);
+}
+.btn-green {
+  background: var(--color-brand-green-dark);
+}
+
+.field-input {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid #c8ced6;
+  background: #fff;
+  border-radius: 0;
+}
+.field-input:focus {
+  outline: 2px solid var(--color-brand-accent);
+  outline-offset: 0;
+}
+.field-error {
+  color: var(--color-brand-error);
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.markdown h2 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 12px 0 4px;
+  text-transform: uppercase;
+}
+.markdown p {
+  margin: 4px 0;
+}
+.markdown ul {
+  list-style: disc;
+  padding-left: 20px;
+}
+.markdown ol {
+  list-style: decimal;
+  padding-left: 20px;
+}
+.markdown blockquote {
+  border-left: 3px solid var(--color-brand-accent);
+  padding-left: 10px;
+  color: #333;
+  font-style: italic;
+  margin: 6px 0;
+}

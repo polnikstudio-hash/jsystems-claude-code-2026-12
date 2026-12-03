@@ -1,0 +1,31 @@
+{
+  "base": "http://localhost:3105",
+  "ranAt": "2026-12-03T19:40:45.675Z",
+  "consoleErrors": [],
+  "log": [
+    {
+      "flow": "return auto",
+      "step": "return with phone-3.jpeg",
+      "screenshot": "05b-case-return-phone-3.png",
+      "observed": {
+        "url": "/cases/18",
+        "routeShown": [
+          "Wymaga decyzji pracownika"
+        ],
+        "confirmEnabled": false
+      }
+    },
+    {
+      "flow": "return auto",
+      "step": "return with phone-2.jpeg",
+      "screenshot": "05b-case-return-phone-2.png",
+      "observed": {
+        "url": "/cases/19",
+        "routeShown": [
+          "Wymaga decyzji pracownika"
+        ],
+        "confirmEnabled": false
+      }
+    }
+  ]
+}
