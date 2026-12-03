@@ -4,15 +4,21 @@
  *   npm run capture -- vision <image-file> <return|complaint> <reasonCategory> [orderedName]
  *   npm run capture -- jev <scenario>        (scenario from JEV_SCENARIOS below)
  *   npm run capture -- agent <scenario>      (scenario from AGENT_SCENARIOS below)
+ *   npm run capture -- analytics [question]  (analytics-tool.json + analytics-text.json)
  *
  * Loads app/.env through Node without printing it. The saved file holds no credentials:
  * only the request summary, model ids, library versions and the verbatim SDK result.
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { experimental_decide, generateText, Output, streamText, tool, wrapLanguageModel } from 'ai';
 import type { LanguageModelV4StreamPart } from '@ai-sdk/provider';
 import { createChatTools } from '@/server/tools';
+import { createDb } from '@/server/db';
+import { runSql } from '@/server/db/analytics-executor/run-sql';
+import { buildAnalyticsSystem } from '@/server/ai/analytics/prompt';
+import { RUN_SQL_DESCRIPTION, runSqlInputSchema } from '@/server/ai/analytics/tools';
 import { imageAnalysisCoreSchema, proposalDraftSchema } from '@/domain/schemas/model-outputs';
 import { getEnv } from '@/server/env';
 import { makeModelCopy } from '@/server/images';
@@ -194,8 +200,81 @@ async function main() {
       latencyMs: Date.now() - started,
       streamParts: parts,
     });
+  } else if (step === 'analytics') {
+    // Analytics agent (T-22): the tool-call turn for a clear question, then the text turn after the real
+    // tool result. The query runs through the real runSql on a throw-away copy of the test template DB
+    // (never data/lab.db): `npm test` once to build test/.tmp/template.db.
+    const question = args[0] ?? 'Ile reklamacji złożono w 2025 roku?';
+    const template = path.resolve('test/.tmp/template.db');
+    if (!fs.existsSync(template)) throw new Error('test/.tmp/template.db missing: run `npm test` once first.');
+    const copy = path.join(os.tmpdir(), `analytics-capture-${process.pid}.db`);
+    fs.copyFileSync(template, copy);
+    const db = createDb(copy);
+
+    const record = (recorded: unknown[]) =>
+      wrapLanguageModel({
+        model: models.agent,
+        middleware: {
+          wrapStream: async ({ doStream }) => {
+            const { stream, ...rest } = await doStream();
+            const tap = new TransformStream<LanguageModelV4StreamPart, LanguageModelV4StreamPart>({
+              transform(chunk, controller) {
+                recorded.push(chunk);
+                controller.enqueue(chunk);
+              },
+            });
+            return { stream: stream.pipeThrough(tap), ...rest };
+          },
+        },
+      });
+    const strip = (parts: unknown[]) => parts.filter((p) => (p as { type: string }).type !== 'raw');
+    // Same name, description and input schema as production; no execute, so the turn stops at the call.
+    const tools = { run_sql: tool({ description: RUN_SQL_DESCRIPTION, inputSchema: runSqlInputSchema }) };
+    const system = buildAnalyticsSystem(env.BUSINESS_DATE);
+    const providerOptions = reasoningOptions(env.CHAT_REASONING_EFFORT);
+
+    try {
+      const toolParts: unknown[] = [];
+      const t0 = Date.now();
+      await streamText({ model: record(toolParts), system, prompt: question, tools, providerOptions }).consumeStream();
+      const callPart = toolParts.find((p) => (p as { type: string }).type === 'tool-call') as { toolCallId: string; toolName: string; input: string } | undefined;
+      if (!callPart) throw new Error('model did not call run_sql for a clear question');
+      const input = JSON.parse(callPart.input) as { sql: string };
+      const toolResult = await runSql({ sessionId: 'capture', userQuestion: question, sql: input.sql }, { db, dbPath: copy });
+      save('analytics-tool', {
+        model: env.AGENT_MODEL,
+        requestSummary: { question, businessDate: env.BUSINESS_DATE, toolChoice: 'auto' },
+        latencyMs: Date.now() - t0,
+        streamParts: strip(toolParts),
+        toolResult,
+      });
+
+      const textParts: unknown[] = [];
+      const t1 = Date.now();
+      await streamText({
+        model: record(textParts),
+        system,
+        messages: [
+          { role: 'user', content: question },
+          { role: 'assistant', content: [{ type: 'tool-call', toolCallId: callPart.toolCallId, toolName: callPart.toolName, input }] },
+          { role: 'tool', content: [{ type: 'tool-result', toolCallId: callPart.toolCallId, toolName: callPart.toolName, output: { type: 'json', value: toolResult as never } }] },
+        ],
+        tools,
+        toolChoice: 'none',
+        providerOptions,
+      }).consumeStream();
+      save('analytics-text', {
+        model: env.AGENT_MODEL,
+        requestSummary: { question, afterToolResult: { status: toolResult.status, rowCount: toolResult.rowCount, truncated: toolResult.truncated } },
+        latencyMs: Date.now() - t1,
+        streamParts: strip(textParts),
+      });
+    } finally {
+      db.close();
+      for (const suffix of ['', '-wal', '-shm']) fs.rmSync(`${copy}${suffix}`, { force: true });
+    }
   } else {
-    throw new Error('usage: capture <vision|jev|agent|chat> ...');
+    throw new Error('usage: capture <vision|jev|agent|chat|analytics> ...');
   }
 }
 
