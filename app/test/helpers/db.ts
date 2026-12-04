@@ -18,7 +18,9 @@ export function createTestDb(): TestDb {
 }
 
 /** Closes the connection and removes the temp file and its WAL side files. */
-export function disposeTestDb(t: TestDb): void {
+export function disposeTestDb(t: TestDb | undefined): void {
+  // A failed beforeEach (for example invalid env) leaves nothing to clean up; do not mask its error.
+  if (!t) return;
   try {
     t.db.close();
   } catch {
