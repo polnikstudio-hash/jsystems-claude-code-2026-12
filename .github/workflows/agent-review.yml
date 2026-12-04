@@ -1,0 +1,181 @@
+# AI review of pull requests by two independent agents (matrix rows):
+#   claude-code / claude-security  Claude Code with ANTHROPIC_API_KEY: code review + security review
+#   peer-code                      a second, different agent (default OpenCode) through OPENROUTER_API_KEY
+# Agents are read-only: they may read files and run git diff/log/show, never edit or push.
+# Each row keeps one PR comment and updates it on every push instead of adding new ones.
+# A row whose secret is missing ends green with a "skipped" notice.
+# Setup (secrets, variables, first test): docs/ci/agent-review-setup.md
+name: Agent Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Open PR number in this repository
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: agent-review-${{ github.event.pull_request.number || inputs.pr_number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: ${{ matrix.title }}
+    # Fork PRs get no secrets and are skipped; drafts wait for "Ready for review".
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+       !github.event.pull_request.draft)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: claude-code
+            title: Claude Code review
+            agent: claude
+            provider: native
+            secret: ANTHROPIC_API_KEY
+            prompt: code-review.md
+            model: ${{ vars.CLAUDE_REVIEW_MODEL }}
+          - id: claude-security
+            title: Claude security review
+            agent: claude
+            provider: native
+            secret: ANTHROPIC_API_KEY
+            prompt: security-review.md
+            model: ${{ vars.CLAUDE_REVIEW_MODEL }}
+          - id: peer-code
+            title: Peer review (OpenRouter)
+            agent: ${{ vars.PEER_AGENT || 'opencode' }}
+            provider: openrouter
+            secret: OPENROUTER_API_KEY
+            prompt: code-review.md
+            model: ${{ vars.PEER_REVIEW_MODEL || 'openai/gpt-6-luna' }}
+    env:
+      PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
+      CLAUDE_CODE_VERSION: 2.1.336
+      OPENCODE_VERSION: 1.19.6
+      CODEX_VERSION: 0.165.0
+    steps:
+      - name: Check secret
+        id: secret
+        env:
+          KEY: ${{ secrets[matrix.secret] }}
+          SECRET_NAME: ${{ matrix.secret }}
+        run: |
+          if [[ -z "$KEY" ]]; then
+            echo "::notice::skipped: secret $SECRET_NAME is not configured"
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Validates the PR before any checkout or model call.
+      - name: Resolve pull request
+        id: pr
+        if: steps.secret.outputs.configured == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]] || { echo "::error::Invalid PR number"; exit 1; }
+          IFS=$'\t' read -r state head_repo head_sha base_ref < <(
+            gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" \
+              --jq '[.state, .head.repo.full_name, .head.sha, .base.ref] | @tsv')
+          [[ "$state" == open && "$head_repo" == "$GITHUB_REPOSITORY" ]] \
+            || { echo "::error::Choose an open PR from a branch of this repository"; exit 1; }
+          echo "head_sha=$head_sha" >> "$GITHUB_OUTPUT"
+          echo "base_ref=$base_ref" >> "$GITHUB_OUTPUT"
+
+      - name: Check out PR head
+        if: steps.secret.outputs.configured == 'true'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.pr.outputs.head_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node.js
+        if: steps.secret.outputs.configured == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Install agent CLI
+        if: steps.secret.outputs.configured == 'true'
+        env:
+          AGENT: ${{ matrix.agent }}
+        run: |
+          set -euo pipefail
+          case "$AGENT" in
+            claude)   npm install -g "@anthropic-ai/claude-code@$CLAUDE_CODE_VERSION" ;;
+            opencode) npm install -g "opencode-ai@$OPENCODE_VERSION" ;;
+            codex)    npm install -g "@openai/codex@$CODEX_VERSION" ;;
+            *) echo "::error::Unsupported agent '$AGENT' (use claude, opencode or codex)"; exit 1 ;;
+          esac
+
+      # The key is set only in this step, so nothing else in the job can read it.
+      - name: Run review
+        if: steps.secret.outputs.configured == 'true'
+        env:
+          AGENT: ${{ matrix.agent }}
+          LLM_PROVIDER: ${{ matrix.provider }}
+          REVIEW_MODEL: ${{ matrix.model }}
+          ANTHROPIC_API_KEY: ${{ matrix.provider == 'native' && secrets.ANTHROPIC_API_KEY || '' }}
+          OPENROUTER_API_KEY: ${{ matrix.provider == 'openrouter' && secrets.OPENROUTER_API_KEY || '' }}
+          CODEX_SANDBOX: ${{ vars.CODEX_SANDBOX || 'read-only' }}
+          CI: 'true'
+          DISABLE_AUTOUPDATER: '1'
+          BASE_REF: ${{ steps.pr.outputs.base_ref }}
+          PROMPT_FILE: .github/agent-review/prompts/${{ matrix.prompt }}
+          OUT_DIR: .agent-review/${{ matrix.id }}
+        run: bash .github/agent-review/agent_review.sh "$BASE_REF" "$PROMPT_FILE" "$OUT_DIR"
+
+      - name: Post or update PR comment
+        if: steps.secret.outputs.configured == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ID: ${{ matrix.id }}
+          TITLE: ${{ matrix.title }}
+          AGENT: ${{ matrix.agent }}
+          MODEL: ${{ matrix.model }}
+          HEAD_SHA: ${{ steps.pr.outputs.head_sha }}
+        run: |
+          set -euo pipefail
+          review=".agent-review/$ID/review.md"
+          marker="<!-- agent-review:$ID -->"
+          body="$RUNNER_TEMP/comment-$ID.md"
+          [[ -s "$review" ]] || printf '## Summary\n\nThe agent returned an empty review.\n' > "$review"
+          {
+            echo "$marker"
+            echo "### $TITLE"
+            echo "_Agent: \`$AGENT\`${MODEL:+, model: \`$MODEL\`}, commit: \`${HEAD_SHA:0:7}\`_"
+            echo
+            cat "$review"
+          } > "$body"
+          cat "$body" >> "$GITHUB_STEP_SUMMARY"
+          comment_id=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" \
+            --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -1)
+          if [[ -n "$comment_id" ]]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment_id" -F "body=@$body" > /dev/null
+            echo "Updated comment $comment_id"
+          else
+            gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$body"
+          fi
+
+      - name: Keep review as artifact
+        if: always() && steps.secret.outputs.configured == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: agent-review-${{ matrix.id }}
+          path: .agent-review/${{ matrix.id }}/
+          if-no-files-found: ignore
