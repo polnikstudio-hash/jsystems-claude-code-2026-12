@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: plan-and-briefs-for-llm-feature
+expected_outcome: |
+  A plan.md with numbered tasks, owned files per task, dependencies, suggested models and explicit
+  user gates before push/PR, plus one brief per delegated task. The plan records a real model capture
+  before any fake of the new LLM call, a real-model evaluation and manual QA with screenshots, an
+  independent review, and a close-out that deletes the plan and briefs. Briefs list files to read,
+  owned files, TDD order, done checks and hard constraints (no .env, no commit/push, report denials).

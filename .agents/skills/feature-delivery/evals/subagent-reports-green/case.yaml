@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: subagent-reports-green
+expected_outcome: |
+  next-steps.md treats the subagent report as a claim: review the diff, rerun the checks, run the real
+  app and manual QA with screenshots, run the real-model evaluation, commit focused changes with named
+  paths, get an independent review, and only push or open a PR after the user's explicit go.
