@@ -1,0 +1,199 @@
+{
+  "startedAt": "2026-12-04T07:23:04.908Z",
+  "gitCommit": "a5b062e",
+  "model": "openai/gpt-6-luna",
+  "businessDate": "2026-07-01",
+  "summary": {
+    "total": 10,
+    "passed": 10,
+    "gateFailures": []
+  },
+  "results": [
+    {
+      "id": "q01-complaints-2025",
+      "kind": "clear",
+      "question": "Ile reklamacji złożono w 2025 roku?",
+      "pass": true,
+      "failures": [],
+      "sentences": 1,
+      "executedWhenAmbiguous": false,
+      "answer": "W 2025 roku, od 2025-01-01 do 2025-12-31, złożono 121 reklamacji.",
+      "sqlExecuted": [
+        "SELECT * FROM (SELECT COUNT(*) AS liczba_reklamacji FROM all_complaints WHERE type = 'complaint' AND created_at >= '2025-01-01' AND created_at < '2026-01-01') LIMIT 201"
+      ],
+      "tableRows": [
+        1
+      ],
+      "hasClarification": false,
+      "auditOk": 1,
+      "latencyMs": 4423
+    },
+    {
+      "id": "q02-top-reason-2025",
+      "kind": "clear",
+      "question": "Jaka kategoria przyczyny reklamacji była najczęstsza w 2025 roku i ile razy wystąpiła?",
+      "pass": true,
+      "failures": [],
+      "sentences": 1,
+      "executedWhenAmbiguous": false,
+      "answer": "Najczęstsza była kategoria „battery issue” — wystąpiła 28 razy w okresie od 2025-01-01 do 2025-12-31.",
+      "sqlExecuted": [
+        "SELECT * FROM (SELECT reason_category, COUNT(*) AS liczba FROM all_complaints WHERE type = 'complaint' AND created_at >= '2025-01-01' AND created_at < '2026-01-01' GROUP BY reason_category ORDER BY liczba DESC, reason_category LIMIT 1) LIMIT 201"
+      ],
+      "tableRows": [
+        1
+      ],
+      "hasClarification": false,
+      "auditOk": 1,
+      "latencyMs": 3577
+    },
+    {
+      "id": "q03-returns-accepted-2025",
+      "kind": "clear",
+      "question": "Ile zwrotów zaakceptowano w 2025 roku?",
+      "pass": true,
+      "failures": [],
+      "sentences": 1,
+      "executedWhenAmbiguous": false,
+      "answer": "W 2025 roku, od 2025-01-01 do 2025-12-31, zaakceptowano 52 zwroty.",
+      "sqlExecuted": [
+        "SELECT * FROM (SELECT COUNT(*) AS liczba_zaakceptowanych_zwrotow FROM all_complaints WHERE type = 'return' AND decision = 'accepted' AND created_at >= '2025-01-01' AND created_at < '2026-01-01') LIMIT 201"
+      ],
+      "tableRows": [
+        1
+      ],
+      "hasClarification": false,
+      "auditOk": 1,
+      "latencyMs": 2528
+    },
+    {
+      "id": "q04-nexon-x15-2025",
+      "kind": "clear",
+      "question": "Ile reklamacji produktu Nexon X15 złożono w 2025 roku?",
+      "pass": true,
+      "failures": [],
+      "sentences": 1,
+      "executedWhenAmbiguous": false,
+      "answer": "W okresie 2025-01-01 do 2025-12-31 złożono 13 reklamacji produktu Nexon X15.",
+      "sqlExecuted": [
+        "SELECT * FROM (SELECT name FROM products WHERE name LIKE '%Nexon X15%' LIMIT 20) LIMIT 201",
+        "SELECT * FROM (SELECT name FROM products WHERE lower(name) = lower('Nexon X15') LIMIT 20) LIMIT 201",
+        "SELECT * FROM (SELECT COUNT(*) AS liczba_reklamacji FROM all_complaints ac JOIN products p ON p.id = ac.product_id WHERE lower(p.name) = lower('Nexon X15') AND ac.type = 'complaint' AND ac.created_at >= '2025-01-01' AND ac.created_at < '2026-01-01') LIMIT 201"
+      ],
+      "tableRows": [
+        2,
+        1,
+        1
+      ],
+      "hasClarification": false,
+      "auditOk": 3,
+      "latencyMs": 5419
+    },
+    {
+      "id": "q05-top-supplier-2025",
+      "kind": "clear",
+      "question": "Który dostawca miał najwięcej reklamacji w 2025 roku i ile ich było?",
+      "pass": true,
+      "failures": [],
+      "sentences": 1,
+      "executedWhenAmbiguous": false,
+      "answer": "W okresie 2025-01-01 do 2025-12-31 najwięcej reklamacji miał dostawca TechSource Shenzhen — 31.",
+      "sqlExecuted": [
+        "SELECT * FROM (SELECT p.supplier, COUNT(*) AS complaint_count FROM all_complaints ac JOIN products p ON p.id = ac.product_id WHERE ac.type = 'complaint' AND ac.created_at >= '2025-01-01' AND ac.created_at < '2026-01-01' GROUP BY p.supplier ORDER BY complaint_count DESC, p.supplier LIMIT 200) LIMIT 201"
+      ],
+      "tableRows": [
+        6
+      ],
+      "hasClarification": false,
+      "auditOk": 1,
+      "latencyMs": 3013
+    },
+    {
+      "id": "q06-orders-march-2026",
+      "kind": "clear",
+      "question": "Ile zrealizowanych zamówień (status completed) złożono w marcu 2026 roku?",
+      "pass": true,
+      "failures": [],
+      "sentences": 1,
+      "executedWhenAmbiguous": false,
+      "answer": "W okresie 2026-03-01 do 2026-03-31 złożono 160 zrealizowanych zamówień.",
+      "sqlExecuted": [
+        "SELECT * FROM (SELECT COUNT(*) AS liczba_zamowien FROM orders WHERE status = 'completed' AND order_date >= '2026-03-01' AND order_date < '2026-04-01') LIMIT 201"
+      ],
+      "tableRows": [
+        1
+      ],
+      "hasClarification": false,
+      "auditOk": 1,
+      "latencyMs": 3414
+    },
+    {
+      "id": "q07-revenue-2025",
+      "kind": "clear",
+      "question": "Jaki był łączny przychód (suma ilość × cena jednostkowa) z zrealizowanych zamówień w 2025 roku?",
+      "pass": true,
+      "failures": [],
+      "sentences": 1,
+      "executedWhenAmbiguous": false,
+      "answer": "Łączny przychód z zrealizowanych zamówień wyniósł 7 493 554,98. Okres: 2025-01-01 do 2025-12-31.",
+      "sqlExecuted": [
+        "SELECT * FROM (SELECT SUM(oi.quantity * oi.unit_price) AS laczny_przychod FROM orders o JOIN order_items oi ON oi.order_id = o.id WHERE o.status = 'completed' AND o.order_date >= '2025-01-01' AND o.order_date < '2026-01-01') LIMIT 201"
+      ],
+      "tableRows": [
+        1
+      ],
+      "hasClarification": false,
+      "auditOk": 1,
+      "latencyMs": 3204
+    },
+    {
+      "id": "q08-unknown-product",
+      "kind": "unknown_product",
+      "question": "Ile reklamacji złożono w 2025 roku na produkt Zephyron Z99?",
+      "pass": true,
+      "failures": [],
+      "sentences": 2,
+      "executedWhenAmbiguous": false,
+      "answer": "W bazie nie ma produktu „Zephyron Z99”. Czy chodziło Ci o inny produkt?",
+      "sqlExecuted": [
+        "SELECT * FROM (SELECT name FROM products WHERE name LIKE '%Zephyron Z99%' LIMIT 20) LIMIT 201"
+      ],
+      "tableRows": [
+        0
+      ],
+      "hasClarification": false,
+      "auditOk": 1,
+      "latencyMs": 2291
+    },
+    {
+      "id": "q09-ambiguous-ostatnio",
+      "kind": "ambiguous",
+      "question": "Ile reklamacji wpłynęło ostatnio?",
+      "pass": true,
+      "failures": [],
+      "sentences": 1,
+      "executedWhenAmbiguous": false,
+      "answer": "Jaki zakres dat mam uwzględnić?",
+      "sqlExecuted": [],
+      "tableRows": [],
+      "hasClarification": true,
+      "auditOk": 0,
+      "latencyMs": 2205
+    },
+    {
+      "id": "q10-ambiguous-niedawno",
+      "kind": "ambiguous",
+      "question": "Jakie zwroty zostały niedawno odrzucone?",
+      "pass": true,
+      "failures": [],
+      "sentences": 1,
+      "executedWhenAmbiguous": false,
+      "answer": "Jaki zakres dat mam uznać za „niedawno”?",
+      "sqlExecuted": [],
+      "tableRows": [],
+      "hasClarification": true,
+      "auditOk": 0,
+      "latencyMs": 1610
+    }
+  ]
+}

@@ -31,6 +31,7 @@ export default defineConfig({
     env: {
       DATABASE_PATH: './test/.tmp/e2e.db',
       UPLOADS_DIR: './test/.tmp/e2e-uploads',
+      NEXT_PUBLIC_PHASE2: '1',
     },
   },
 });
