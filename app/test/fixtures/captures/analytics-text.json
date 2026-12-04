@@ -1,0 +1,382 @@
+{
+  "capturedAt": "2026-12-03T20:13:47.750Z",
+  "aiSdkVersion": "7.0.188",
+  "providerVersion": "3.1.0",
+  "model": "openai/gpt-6-luna",
+  "requestSummary": {
+    "question": "Ile reklamacji złożono w 2025 roku?",
+    "afterToolResult": {
+      "status": "ok",
+      "rowCount": 1,
+      "truncated": false
+    }
+  },
+  "latencyMs": 1160,
+  "streamParts": [
+    {
+      "type": "stream-start",
+      "warnings": []
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "text-start",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "text-delta",
+      "delta": "W",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "text-delta",
+      "delta": " okres",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "text-delta",
+      "delta": "ie",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "text-delta",
+      "delta": " ",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "text-delta",
+      "delta": "202",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "text-delta",
+      "delta": "5",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "text-delta",
+      "delta": "-",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "text-delta",
+      "delta": "01",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "text-delta",
+      "delta": "-",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "text-delta",
+      "delta": "01",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "text-delta",
+      "delta": " do",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "text-delta",
+      "delta": " ",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "text-delta",
+      "delta": "202",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "text-delta",
+      "delta": "5",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "text-delta",
+      "delta": "-",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "text-delta",
+      "delta": "12",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "text-delta",
+      "delta": "-31",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "text-delta",
+      "delta": " złoż",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "text-delta",
+      "delta": "ono ",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "text-delta",
+      "delta": "121 reklam",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "text-delta",
+      "delta": "acji.",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "text-end",
+      "id": "gen-1796328826-r5xk1WNow8AH2irdkgUo"
+    },
+    {
+      "type": "finish",
+      "finishReason": {
+        "unified": "stop",
+        "raw": "stop"
+      },
+      "usage": {
+        "inputTokens": {
+          "total": 1163,
+          "noCache": 1163,
+          "cacheRead": 0,
+          "cacheWrite": 1088
+        },
+        "outputTokens": {
+          "total": 30,
+          "text": 30,
+          "reasoning": 0
+        },
+        "raw": {
+          "prompt_tokens": 1163,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 1088,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "completion_tokens": 30,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          },
+          "total_tokens": 1193,
+          "cost": 0,
+          "cost_details": {
+            "upstream_inference_cost": 0.0001585,
+            "upstream_inference_prompt_cost": 0.0001435,
+            "upstream_inference_completions_cost": 0.000015
+          },
+          "is_byok": true
+        }
+      },
+      "providerMetadata": {
+        "openrouter": {
+          "usage": {
+            "promptTokens": 1163,
+            "promptTokensDetails": {
+              "cachedTokens": 0
+            },
+            "completionTokens": 30,
+            "completionTokensDetails": {
+              "reasoningTokens": 0
+            },
+            "cost": 0,
+            "totalTokens": 1193,
+            "costDetails": {
+              "upstreamInferenceCost": 0.0001585
+            }
+          },
+          "provider": "Azure",
+          "reasoning_details": []
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "base": "http://localhost:3000",
+  "ranAt": "2026-12-04T07:30:35.319Z",
+  "consoleErrors": [],
+  "log": [
+    {
+      "flow": "nav",
+      "step": "navigation bar with the Phase 2 links",
+      "screenshot": "01-nav.png",
+      "observed": {
+        "url": "/",
+        "navLinks": [
+          "Nowe zgłoszenie",
+          "Zgłoszenia",
+          "Analityka",
+          "STATYSTYKI NADPISAŃ"
+        ]
+      }
+    },
+    {
+      "flow": "analytics",
+      "step": "empty state with example questions",
+      "screenshot": "02-analytics-empty.png",
+      "observed": {
+        "url": "/analytics",
+        "examples": [
+          "Ile reklamacji złożono w 2025 roku?",
+          "Które kategorie powodów reklamacji były najczęstsze w 2025 roku?",
+          "Ile zwrotów Nexon X15 zaakceptowano w pierwszym kwartale 2026 roku?"
+        ]
+      }
+    },
+    {
+      "flow": "analytics",
+      "step": "clear question answered with summary and table",
+      "screenshot": "03-analytics-clear-answer.png",
+      "observed": {
+        "url": "/analytics",
+        "answer": "Agent liczba_reklamacji 121 Pokaż SQL W okresie 2025-01-01 do 2025-12-31 złożono 121 reklamacji.",
+        "tableCells": [
+          "121"
+        ]
+      }
+    },
+    {
+      "flow": "analytics",
+      "step": "\"Pokaż SQL\" expanded",
+      "screenshot": "04-analytics-sql-shown.png",
+      "observed": {
+        "url": "/analytics",
+        "sql": "SELECT * FROM (SELECT COUNT(*) AS liczba_reklamacji FROM all_complaints WHERE type = 'complaint' AND created_at >= '2025-01-01' AND created_at < '2026-01-01') LIMIT 201"
+      }
+    },
+    {
+      "flow": "analytics ambiguous",
+      "step": "ambiguous period: clarifying question, no table",
+      "screenshot": "05-analytics-clarification.png",
+      "observed": {
+        "url": "/analytics",
+        "answer": "Agent Jaki zakres dat mam przyjąć?",
+        "tables": 0
+      }
+    },
+    {
+      "flow": "analytics ambiguous",
+      "step": "follow-up with a date range answered with a table",
+      "screenshot": "06-analytics-followup-answer.png",
+      "observed": {
+        "url": "/analytics",
+        "answer": "Agent liczba_reklamacji 121 Pokaż SQL Od 2025-01-01 do 2025-12-31 wpłynęło 121 reklamacji.",
+        "tableCells": [
+          "121"
+        ]
+      }
+    },
+    {
+      "flow": "stats",
+      "step": "override statistics page",
+      "screenshot": "07-stats.png",
+      "observed": {
+        "url": "/stats",
+        "main": "Statystyki nadpisań decyzji AI Zamkniętych zgłoszeń: 8. Nadpisanych przez pracownika: 2 (25%). Według typu Kategoria Zamkniętych Zatwierdzone AI Nadpisane Pracownik zgodnie z AI Bez decyzji AI Udział nadpisań Reklamacja 4 0 0 0 4 0% Zwrot 4 0 2 0 2 50% Według kategorii powodu Kategoria Zamkniętych Zatwierdzone AI Nadpisane Pracownik zgodnie z AI Bez decyzji AI Udział nadpisań Zmiana decyzji 4 0 2 0 2 50% Problemy z łącznością 4 0 0 0 4 0% Według produktu Kategoria Zamkniętych Zatwierdzone AI Nad",
+        "tables": 4
+      }
+    }
+  ]
+}

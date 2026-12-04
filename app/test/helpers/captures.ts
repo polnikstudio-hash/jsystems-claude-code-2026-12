@@ -150,3 +150,44 @@ export function autoAcceptJev(thresholds: Thresholds): Promise<JevResult> {
 export function returnDraft(extra: Partial<ProposalDraft> = {}): ProposalDraft {
   return capturedDraft('agent-return-changed-mind', { decision: 'accept', citedRuleIds: ['RET-1'], missingInfoPl: [], ...extra });
 }
+
+// --- Analytics agent captures (T-22), recorded 2026-12-03 with `npm run capture -- analytics` ---
+
+type AnalyticsCaptureName = 'analytics-tool' | 'analytics-text';
+
+function analyticsCapture(name: AnalyticsCaptureName): { streamParts: StreamPart[]; toolResult?: Record<string, unknown> } {
+  return JSON.parse(fs.readFileSync(path.join(DIR, `${name}.json`), 'utf8')) as { streamParts: StreamPart[]; toolResult?: Record<string, unknown> };
+}
+
+/**
+ * Captured `run_sql` tool-call turn. With `input` the call is re-targeted (the partial `tool-input-*`
+ * parts, which carry the captured SQL, are dropped); `toolCallId` keeps ids unique across steps.
+ */
+export function capturedAnalyticsToolParts(input?: { sql: string; purposePl?: string }, toolCallId?: string): StreamPart[] {
+  const parts = analyticsCapture('analytics-tool').streamParts;
+  if (input === undefined && toolCallId === undefined) return parts;
+  return parts
+    .filter((p) => input === undefined || !p.type.startsWith('tool-input-'))
+    .map((p) =>
+      p.type === 'tool-call'
+        ? {
+            ...p,
+            ...(toolCallId ? { toolCallId } : {}),
+            ...(input ? { input: JSON.stringify({ purposePl: 'Zapytanie testowe.', ...input }) } : {}),
+          }
+        : p,
+    );
+}
+
+/** Captured text turn that follows a tool result; with `text` the captured deltas are replaced by one delta. */
+export function capturedAnalyticsTextParts(text?: string): StreamPart[] {
+  const parts = analyticsCapture('analytics-text').streamParts;
+  if (text === undefined) return parts;
+  const firstDelta = parts.findIndex((p) => p.type === 'text-delta');
+  return parts.flatMap((p, i) => (p.type !== 'text-delta' ? [p] : i === firstDelta ? [{ ...p, delta: text }] : []));
+}
+
+/** The real `RunSqlResult` the executor returned for the captured query (shape reference for tests). */
+export function capturedAnalyticsToolResult(): Record<string, unknown> {
+  return analyticsCapture('analytics-tool').toolResult!;
+}

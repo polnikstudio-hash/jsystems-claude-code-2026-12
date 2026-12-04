@@ -10,17 +10,17 @@ describe('migrations', () => {
     expect(runMigrations(t.db)).toEqual([]);
     expect(runMigrations(t.db)).toEqual([]);
     const rows = t.db.prepare('SELECT version FROM schema_migrations').all() as { version: string }[];
-    expect(rows.map((r) => r.version)).toEqual(['001']);
+    expect(rows.map((r) => r.version)).toEqual(['001', '002']);
   });
 
-  it('apply 001 on a fresh sample-only database and report the version', () => {
+  it('apply all migrations on a fresh sample-only database and report the version', () => {
     const fresh = createTestDb();
     try {
-      fresh.db.exec('DROP VIEW all_complaints; DROP TABLE case_messages; DROP TABLE case_proposals; DROP TABLE cases; DROP TABLE schema_migrations;');
-      expect(runMigrations(fresh.db)).toEqual(['001']);
+      fresh.db.exec('DROP VIEW all_complaints; DROP TABLE case_messages; DROP TABLE case_proposals; DROP TABLE cases; DROP TABLE sql_audit_log; DROP TABLE analytics_messages; DROP TABLE analytics_sessions; DROP TABLE schema_migrations;');
+      expect(runMigrations(fresh.db)).toEqual(['001', '002']);
       expect(runMigrations(fresh.db)).toEqual([]);
       const n = fresh.db.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get() as { n: number };
-      expect(n.n).toBe(1);
+      expect(n.n).toBe(2);
     } finally {
       disposeTestDb(fresh);
     }

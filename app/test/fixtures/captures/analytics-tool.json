@@ -1,0 +1,595 @@
+{
+  "capturedAt": "2026-12-03T20:13:46.585Z",
+  "aiSdkVersion": "7.0.188",
+  "providerVersion": "3.1.0",
+  "model": "openai/gpt-6-luna",
+  "requestSummary": {
+    "question": "Ile reklamacji złożono w 2025 roku?",
+    "businessDate": "2026-07-01",
+    "toolChoice": "auto"
+  },
+  "latencyMs": 3370,
+  "streamParts": [
+    {
+      "type": "stream-start",
+      "warnings": []
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-start",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "toolName": "run_sql"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": ""
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": "{\""
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": "sql"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": "\":\""
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": "SELECT"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": " COUNT"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": "(*)"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": " AS"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": " licz"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": "ba"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": "_re"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": "kl"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": "am"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": "acji"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": " FROM"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": " all"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": "_com"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": "plaints"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": " WHERE type"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": " = '"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": "complaint"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": "' AND"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": " created_at"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": " >= '"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": "2025-"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": "01-01"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": "' AND created"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": "_at < '"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": "2026-"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": "01-01"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": "'\",\"purposePl"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": "\":\"Liczba"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": " reklamacji złoż"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": "onych w 2025"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "tool-input-delta",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "delta": " roku.\"}"
+    },
+    {
+      "type": "tool-input-end",
+      "id": "call_TpWcAp6uxuGMncBLia0lGuas"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "call_TpWcAp6uxuGMncBLia0lGuas",
+      "toolName": "run_sql",
+      "input": "{\"sql\":\"SELECT COUNT(*) AS liczba_reklamacji FROM all_complaints WHERE type = 'complaint' AND created_at >= '2025-01-01' AND created_at < '2026-01-01'\",\"purposePl\":\"Liczba reklamacji złożonych w 2025 roku.\"}",
+      "providerMetadata": {
+        "openrouter": {
+          "reasoning_details": []
+        }
+      }
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "response-metadata",
+      "id": "gen-1796328823-usT2vi03YZX5i86ofU7S"
+    },
+    {
+      "type": "response-metadata",
+      "modelId": "openai/gpt-6-luna"
+    },
+    {
+      "type": "finish",
+      "finishReason": {
+        "unified": "tool-calls",
+        "raw": "tool_calls"
+      },
+      "usage": {
+        "inputTokens": {
+          "total": 983,
+          "noCache": 983,
+          "cacheRead": 0,
+          "cacheWrite": 0
+        },
+        "outputTokens": {
+          "total": 81,
+          "text": 81,
+          "reasoning": 0
+        },
+        "raw": {
+          "prompt_tokens": 983,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "completion_tokens": 81,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          },
+          "total_tokens": 1064,
+          "cost": 0,
+          "cost_details": {
+            "upstream_inference_cost": 0.0001388,
+            "upstream_inference_prompt_cost": 0.0000983,
+            "upstream_inference_completions_cost": 0.0000405
+          },
+          "is_byok": true
+        }
+      },
+      "providerMetadata": {
+        "openrouter": {
+          "usage": {
+            "promptTokens": 983,
+            "promptTokensDetails": {
+              "cachedTokens": 0
+            },
+            "completionTokens": 81,
+            "completionTokensDetails": {
+              "reasoningTokens": 0
+            },
+            "cost": 0,
+            "totalTokens": 1064,
+            "costDetails": {
+              "upstreamInferenceCost": 0.0001388
+            }
+          },
+          "provider": "Azure",
+          "reasoning_details": []
+        }
+      }
+    }
+  ],
+  "toolResult": {
+    "status": "ok",
+    "columns": [
+      "liczba_reklamacji"
+    ],
+    "rows": [
+      [
+        121
+      ]
+    ],
+    "rowCount": 1,
+    "truncated": false,
+    "sqlExecuted": "SELECT * FROM (SELECT COUNT(*) AS liczba_reklamacji FROM all_complaints WHERE type = 'complaint' AND created_at >= '2025-01-01' AND created_at < '2026-01-01') LIMIT 201"
+  }
+}

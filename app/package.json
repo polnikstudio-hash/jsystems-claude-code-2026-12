@@ -21,7 +21,8 @@
     "db:migrate": "tsx scripts/db-migrate.ts",
     "capture": "tsx scripts/capture.ts",
     "eval": "tsx scripts/eval.ts",
-    "eval:tune": "tsx scripts/eval-tune.ts"
+    "eval:tune": "tsx scripts/eval-tune.ts",
+    "eval:analytics": "tsx scripts/eval-analytics.ts"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.193",
