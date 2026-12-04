@@ -1,7 +1,7 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import readline from 'node:readline';
 import { getEnv } from '../../env';
-import { CHILD_SOURCE } from './child-source';
+import { CHILD_SOURCE, MAX_CELL, MAX_REPLY } from './child-source';
 
 export const MAX_ROWS = 200;
 export const DEFAULT_TIMEOUT_MS = 5000;
@@ -39,13 +39,20 @@ class Executor {
 
   private ensureRunner(): Runner {
     if (this.runner) return this.runner;
-    const child = spawn(process.execPath, ['--no-warnings', '-e', CHILD_SOURCE, this.dbPath, String(MAX_ROWS + 1)], {
+    const child = spawn(process.execPath, ['--no-warnings', '-e', CHILD_SOURCE, this.dbPath, String(MAX_ROWS + 1), String(MAX_CELL), String(MAX_REPLY)], {
       stdio: ['pipe', 'pipe', 'ignore'],
       windowsHide: true,
     });
     const runner: Runner = { child, listeners: new Set(), onExit: new Set() };
     readline.createInterface({ input: child.stdout! }).on('line', (line) => {
-      const reply = JSON.parse(line) as Reply;
+      let reply: Reply;
+      try {
+        reply = JSON.parse(line) as Reply;
+      } catch {
+        // A malformed line must not throw inside an event handler and take the server down.
+        child.kill('SIGKILL');
+        return;
+      }
       for (const l of [...runner.listeners]) l(reply);
     });
     child.on('exit', () => {
@@ -73,13 +80,16 @@ class Executor {
     });
   }
 
+  /** The deadline starts at the request, so time spent waiting behind another query counts (TAC-005-03). */
   run(sqlToRun: string, timeoutMs: number): Promise<QueryOutcome> {
-    const job = this.queue.then(() => this.execute(sqlToRun, timeoutMs));
+    const deadline = Date.now() + timeoutMs;
+    const job = this.queue.then(() => this.execute(sqlToRun, deadline - Date.now()));
     this.queue = job.catch(() => undefined);
     return job;
   }
 
   private execute(sql: string, timeoutMs: number): Promise<QueryOutcome> {
+    if (timeoutMs <= 0) return Promise.resolve({ status: 'timeout' });
     const runner = this.ensureRunner();
     const id = this.nextId++;
     return new Promise<QueryOutcome>((resolve) => {

@@ -247,8 +247,8 @@ describe('retry budget (AC-63, AC-64)', () => {
     expect(model.doStreamCalls).toHaveLength(3); // the stop condition ended the turn
     expect(body).not.toContain('Nie powinno się pojawić');
     const audit = sqlAuditRepo.listBySession(t.db, sessionId);
-    expect(audit.map((a) => a.status)).toEqual(['error', 'error', 'error', 'retry_limit']);
-    expect(audit[3].errorText).toContain('table_that_does_not_exist');
+    expect(audit.map((a) => a.status)).toEqual(['error', 'error', 'retry_limit']); // one row per call (TAC-005-02)
+    expect(audit[2].errorText).toContain('table_that_does_not_exist');
 
     const assistant = storedParts(sessionId)[1];
     const toolParts = assistant.parts.filter((p) => p.type === 'tool-run_sql');

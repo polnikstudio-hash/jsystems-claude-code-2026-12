@@ -28,6 +28,11 @@ export interface RunSqlDeps {
   db?: Db;
   dbPath?: string;
   timeoutMs?: number;
+  /**
+   * This call is the last attempt of the turn's retry budget (ADR-005 3.1, AC-63): if it fails, its
+   * single audit row and the result carry status `retry_limit` (TAC-005-02: one row per call).
+   */
+  lastAttempt?: boolean;
 }
 
 const noRows = () => ({ columns: [] as string[], rows: [] as SqlCell[][], rowCount: 0, truncated: false });
@@ -46,10 +51,13 @@ export async function runSql(input: RunSqlInput, deps: RunSqlDeps = {}): Promise
       ...extra,
     });
 
+  const failed = (status: 'rejected' | 'error' | 'timeout') => (deps.lastAttempt ? 'retry_limit' : status);
+
   const guard = guardSql(input.sql);
   if (!guard.ok) {
-    audit('rejected', { errorText: guard.messagePl });
-    return { status: 'rejected', ...noRows(), sqlExecuted: null, errorText: guard.messagePl, rejectCode: guard.code };
+    const status = failed('rejected');
+    audit(status, { errorText: guard.messagePl });
+    return { status, ...noRows(), sqlExecuted: null, errorText: guard.messagePl, rejectCode: guard.code };
   }
 
   const out = await runAnalyticsQuery(guard.sqlToRun, { dbPath: deps.dbPath, timeoutMs: deps.timeoutMs });
@@ -58,20 +66,11 @@ export async function runSql(input: RunSqlInput, deps: RunSqlDeps = {}): Promise
     return { status: 'ok', columns: out.columns, rows: out.rows, rowCount: out.rowCount, truncated: out.truncated, sqlExecuted: guard.sqlToRun };
   }
   if (out.status === 'timeout') {
-    audit('timeout', { sqlExecuted: guard.sqlToRun, errorText: S.sqlGuard.timeout });
-    return { status: 'timeout', ...noRows(), sqlExecuted: guard.sqlToRun, errorText: S.sqlGuard.timeout };
+    const status = failed('timeout');
+    audit(status, { sqlExecuted: guard.sqlToRun, errorText: S.sqlGuard.timeout });
+    return { status, ...noRows(), sqlExecuted: guard.sqlToRun, errorText: S.sqlGuard.timeout };
   }
-  audit('error', { sqlExecuted: guard.sqlToRun, errorText: out.errorText });
-  return { status: 'error', ...noRows(), sqlExecuted: guard.sqlToRun, errorText: out.errorText };
-}
-
-/** Writes the audit row for a turn that hit the retry limit (called by the agent, T-22). */
-export function logRetryLimit(db: Db, input: RunSqlInput & { errorText: string }): void {
-  sqlAuditRepo.insert(db, {
-    sessionId: input.sessionId,
-    userQuestion: input.userQuestion,
-    sqlSubmitted: input.sql,
-    status: 'retry_limit',
-    errorText: input.errorText,
-  });
+  const status = failed('error');
+  audit(status, { sqlExecuted: guard.sqlToRun, errorText: out.errorText });
+  return { status, ...noRows(), sqlExecuted: guard.sqlToRun, errorText: out.errorText };
 }

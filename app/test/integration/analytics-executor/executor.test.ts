@@ -6,7 +6,7 @@ import {
   sqlAuditRepo,
   type Db,
 } from '../../../src/server/db';
-import { closeAnalyticsExecutors, logRetryLimit, runAnalyticsQuery, runSql } from '../../../src/server/db/analytics-executor';
+import { closeAnalyticsExecutors, runAnalyticsQuery, runSql } from '../../../src/server/db/analytics-executor';
 import { createTestDb, disposeTestDb, type TestDb } from '../../helpers/db';
 
 const SAMPLE_AND_APP_TABLES = [
@@ -149,6 +149,39 @@ describe('timeout', () => {
   });
 });
 
+const RUNAWAY = 'WITH RECURSIVE c(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM c) SELECT COUNT(*) FROM c';
+
+describe('reply size (review finding: one query must not flood memory or the model)', () => {
+  it('rejects a single huge cell quickly inside the query process', async () => {
+    const start = Date.now();
+    const r = await runAnalyticsQuery('SELECT hex(zeroblob(100000000)) AS h FROM (SELECT 1 UNION ALL SELECT 2)', opts());
+    expect(r.status).toBe('error');
+    expect(Date.now() - start).toBeLessThan(3000);
+    expect((await runAnalyticsQuery('SELECT 1 AS one', opts())).status).toBe('ok');
+  }, 15000);
+
+  it('rejects a reply over the total size budget even when every cell is small enough', async () => {
+    const r = await runAnalyticsQuery(
+      'WITH RECURSIVE c(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM c WHERE n < 200) SELECT hex(zeroblob(40000)) AS h FROM c',
+      opts(),
+    );
+    expect(r.status).toBe('error');
+    if (r.status === 'error') expect(r.errorText).toMatch(/too large/i);
+  }, 15000);
+});
+
+describe('timeout counts from the request, not from the queue (TAC-005-03)', () => {
+  it('concurrent runaway queries do not push a later query past its own deadline', async () => {
+    const start = Date.now();
+    const timed = (sql: string) => runAnalyticsQuery(sql, { ...opts(), timeoutMs: 500 }).then((r) => ({ r, at: Date.now() - start }));
+    const [a, b, c] = await Promise.all([timed(RUNAWAY), timed(RUNAWAY), timed('SELECT 1 AS one')]);
+    expect(a.r.status).toBe('timeout');
+    expect(b.r.status).toBe('timeout');
+    for (const x of [a, b, c]) expect(x.at).toBeLessThan(1500);
+    expect((await runAnalyticsQuery('SELECT 1 AS one', opts())).status).toBe('ok');
+  }, 15000);
+});
+
 describe('runSql: guard + executor + audit', () => {
   const deps = () => ({ db: t.db, dbPath: t.path });
 
@@ -202,12 +235,21 @@ describe('runSql: guard + executor + audit', () => {
     expect(rows[0]).toMatchObject({ rowCount: 200, truncated: true });
   });
 
-  it('logs a retry_limit row on request', () => {
+  it('a failing call marked as the last attempt writes exactly one retry_limit row (TAC-005-02)', async () => {
     const sessionId = analyticsSessionsRepo.create(t.db);
-    logRetryLimit(t.db, { sessionId, userQuestion: 'q', sql: 'SELECT bad', errorText: 'no such column: bad' });
+    const r = await runSql({ sessionId, userQuestion: 'q', sql: 'SELECT bad FROM products' }, { ...deps(), lastAttempt: true });
+    expect(r.status).toBe('retry_limit');
+    expect(r.errorText).toMatch(/no such column: bad/);
     const rows = sqlAuditRepo.listBySession(t.db, sessionId);
     expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ status: 'retry_limit', errorText: 'no such column: bad', sqlSubmitted: 'SELECT bad' });
+    expect(rows[0]).toMatchObject({ status: 'retry_limit', sqlSubmitted: 'SELECT bad FROM products' });
+    expect(rows[0].sqlExecuted).toContain('LIMIT 201');
+
+    const rejected = await runSql({ sessionId, userQuestion: 'q', sql: 'DELETE FROM products' }, { ...deps(), lastAttempt: true });
+    expect(rejected.status).toBe('retry_limit');
+    const ok = await runSql({ sessionId, userQuestion: 'q', sql: 'SELECT 1 AS one' }, { ...deps(), lastAttempt: true });
+    expect(ok.status).toBe('ok');
+    expect(sqlAuditRepo.listBySession(t.db, sessionId).map((a) => a.status)).toEqual(['retry_limit', 'retry_limit', 'ok']);
   });
 
   it('serialises concurrent calls and returns each result', async () => {

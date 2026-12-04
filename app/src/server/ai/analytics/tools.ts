@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { needsClarification } from '@/domain/analytics-ambiguity';
 import { MAX_SQL_LENGTH } from '@/domain/sql-guard';
 import { S } from '@/ui/strings.pl';
-import { logRetryLimit, runSql, type RunSqlResult } from '../../db/analytics-executor/run-sql';
+import { runSql, type RunSqlResult } from '../../db/analytics-executor/run-sql';
 import type { AnalyticsDeps, AnalyticsTurn } from './types';
 
 /** Failed executions allowed per user turn: the initial query plus two corrections (ADR-005 3.1, AC-63). */
@@ -45,7 +45,8 @@ export function createAnalyticsTools(deps: AnalyticsDeps, turn: AnalyticsTurn, o
 
         const result = await runSql(
           { sessionId: turn.sessionId, userQuestion: turn.userQuestion, sql },
-          { db: deps.db, dbPath: deps.dbPath, timeoutMs: deps.timeoutMs },
+          // The last attempt of the budget writes its one audit row as retry_limit if it fails (TAC-005-02).
+          { db: deps.db, dbPath: deps.dbPath, timeoutMs: deps.timeoutMs, lastAttempt: turn.failures === MAX_FAILURES - 1 },
         );
         if (result.status === 'ok') {
           onResult(toolCallId, result);
@@ -57,7 +58,6 @@ export function createAnalyticsTools(deps: AnalyticsDeps, turn: AnalyticsTurn, o
         if (turn.failures < MAX_FAILURES) return result;
 
         turn.retryLimit = true;
-        logRetryLimit(deps.db, { sessionId: turn.sessionId, userQuestion: turn.userQuestion, sql, errorText: turn.lastError });
         return { ...result, status: 'retry_limit', code: 'RETRY_LIMIT' };
       },
     }),

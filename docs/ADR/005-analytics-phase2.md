@@ -42,10 +42,12 @@ Output: `{ok, sqlToRun}` or `{ok: false, code, messagePl}`.
 ### 3.3 Executor (`server/db/analytics-executor`)
 - A dedicated child process (`node -e`, line-delimited JSON over stdin/stdout) opens `DATABASE_PATH` with `readOnly: true` (verified: writes fail with "attempt to write a readonly database" and ATTACH fails), sets `PRAGMA query_only = ON`, installs `setAuthorizer` allowing only read, select, function and recursive actions (everything else denied), executes one statement per message and stops reading after 201 rows.
 - The main thread kills the process (SIGKILL) and starts a new one when a query exceeds 5000 ms → result `TIMEOUT`. `node:sqlite` has no interrupt method, and `Worker.terminate()` does not stop a statement running in native code (verified on Node 24.22.1, T-21: a recursive CTE kept the thread running and blocked process exit), so killing a process is the only reliable stop.
-- Defence in depth: guard (3.2) + read-only connection + `query_only` + authorizer + process timeout.
+- Size limits (review of T-21/T-22, 2026-12-04): the connection is opened with `limits.length = 100000`, so SQLite refuses any longer string or blob, and a reply whose serialised rows exceed 1 000 000 characters is returned as an error ("Result too large"). Without them one query (`hex(zeroblob(...))`) passed the guard and sent hundreds of MB to the app, the model and the browser.
+- The 5000 ms deadline starts when the request is made, not when it leaves the queue: queries run one at a time per process, so a query waiting behind a runaway one times out by its own deadline (TAC-005-03).
+- Defence in depth: guard (3.2) + read-only connection + `query_only` + authorizer + size limits + process timeout.
 
 ### 3.4 Audit log
-Table `sql_audit_log` (migration 002): id, analytics_session_id, user_question, sql_submitted, sql_executed, status (`ok` | `rejected` | `error` | `timeout` | `retry_limit`), error_text, row_count, truncated, duration_ms, created_at. Every tool call writes exactly one row, including rejected ones.
+Table `sql_audit_log` (migration 002): id, analytics_session_id, user_question, sql_submitted, sql_executed, status (`ok` | `rejected` | `error` | `timeout` | `retry_limit`), error_text, row_count, truncated, duration_ms, created_at. Every executed or guard-rejected tool call writes exactly one row. The call that exhausts the retry budget writes its one row with status `retry_limit` (not an extra row). A call refused with `CLARIFICATION_REQUIRED`, or made after the retry limit within the same step, runs nothing and writes no row.
 
 Tables `analytics_sessions` (id, created_at) and `analytics_messages` (session_id, seq, role, ui_message_json) store the chat like `case_messages`.
 
@@ -179,5 +181,5 @@ flowchart TD
 ### Technical acceptance criteria
 
 - TAC-005-01: No analytics query can modify data: a content checksum (ordered rows) of the five sample tables and all app tables except `sql_audit_log`, `analytics_sessions` and `analytics_messages` is unchanged after the analytics integration suite. (A file checksum cannot be used: the audit log and WAL checkpoints change the file.)
-- TAC-005-02: Every `run_sql` call produces exactly one `sql_audit_log` row.
+- TAC-005-02: Every `run_sql` call that is executed or rejected by the guard produces exactly one `sql_audit_log` row (the last failed attempt of a turn has status `retry_limit`); calls refused for clarification or after the retry limit execute nothing and are not logged.
 - TAC-005-03: A query exceeding 5 s returns `TIMEOUT` within 6 s and the app keeps serving requests.
