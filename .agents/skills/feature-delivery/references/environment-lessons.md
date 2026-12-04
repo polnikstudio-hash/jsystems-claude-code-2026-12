@@ -35,8 +35,9 @@ A session isolated in `.claude/worktrees/<name>` refuses git commands it cannot 
 ## Where skills live in this repository
 
 - Skills built in class are committed in `.agents/skills/<name>/`.
-- `.claude/skills/` is git-ignored and holds the CLI's links (junctions) to `.agents/skills/<name>`. Create the link locally, for example in PowerShell from the repo root:
-  `New-Item -ItemType Junction -Path .claude\skills\<name> -Target .agents\skills\<name>`
+- `.claude/skills/` is git-ignored and holds the CLI's links (junctions) to `.agents/skills/<name>`. Create the link in the main checkout (not in a session worktree), after the skill is merged and pulled there. PowerShell needs an absolute `-Target` for a junction; a relative one fails with "requires an absolute path for the target". From the repo root:
+  `New-Item -ItemType Junction -Path .claude\skills\<name> -Target (Resolve-Path .agents\skills\<name>)`
+  `Resolve-Path` fails with "cannot find" when the skill folder is not in this checkout yet (the PR is not merged or not pulled).
 - Skills installed from `skills-lock.json` are ignored and reinstalled from the lock file.
 
 ## Usage limits
