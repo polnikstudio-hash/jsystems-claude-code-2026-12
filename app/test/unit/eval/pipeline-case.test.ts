@@ -23,7 +23,9 @@ beforeEach(() => {
   initServer();
   workDir = path.join(TMP_DIR, `eval-run-${process.pid}-${Date.now()}`);
 });
-afterEach(() => fs.rmSync(workDir, { recursive: true, force: true }));
+afterEach(() => {
+  if (workDir) fs.rmSync(workDir, { recursive: true, force: true });
+});
 
 function runner(agentDecision: 'accept' | 'reject' | 'needs_human' = 'accept') {
   const analyse = vi.fn(async (): Promise<ImageAnalysis> => {
